@@ -195,3 +195,160 @@ func (r *BusinessRepository) DeleteFront(ctx context.Context, frontID uuid.UUID)
 			Update("deleted_at", gorm.Expr("NOW()")).Error
 	})
 }
+
+type BusinessOverviewData struct {
+	Business               *entity.Business
+	TotalFronts            int64
+	ActiveFronts           int64
+	TotalProducts          int64
+	TotalCategories        int64
+	TotalStocks            int64
+	LowStockCount          int64
+	OutOfStockCount        int64
+	ExpiredStockCount      int64
+	ExpiringSoonStockCount int64
+	TotalTransactions      int64
+	TodayTransactions      int64
+	TodayRevenue           float64
+	TotalRevenue           float64
+	TotalStaff             int64
+	ActiveStaff            int64
+	ActiveSupplierOrders   int64
+	LowStocks              []entity.POSStock
+	ExpiringStocks         []entity.POSStock
+	FeaturedProducts       []entity.POSItem
+	StaffMembers           []entity.POSStaffAccount
+	RecentTransactions     []entity.POSTransaction
+	PendingOrders          []entity.SupplierOrder
+}
+
+func (r *BusinessRepository) GetDetailWithOverview(ctx context.Context, businessID uuid.UUID, userID uuid.UUID) (*BusinessOverviewData, error) {
+	var business entity.Business
+	err := r.db.WithContext(ctx).
+		Preload("BusinessType").
+		Where("id = ? AND user_id = ? AND deleted_at IS NULL", businessID, userID).
+		First(&business).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	data := &BusinessOverviewData{
+		Business: &business,
+	}
+
+	// 1. Counts Fronts
+	r.db.WithContext(ctx).Model(&entity.BusinessFront{}).
+		Where("business_id = ? AND deleted_at IS NULL", businessID).
+		Count(&data.TotalFronts)
+	r.db.WithContext(ctx).Model(&entity.BusinessFront{}).
+		Where("business_id = ? AND is_active = TRUE AND deleted_at IS NULL", businessID).
+		Count(&data.ActiveFronts)
+
+	// 2. Counts Products & Categories
+	r.db.WithContext(ctx).Model(&entity.POSItem{}).
+		Where("business_id = ? AND deleted_at IS NULL", businessID).
+		Count(&data.TotalProducts)
+	r.db.WithContext(ctx).Model(&entity.POSCategory{}).
+		Where("business_id = ? AND deleted_at IS NULL", businessID).
+		Count(&data.TotalCategories)
+
+	// 3. Counts Stocks (Total, Low Stock, Out of Stock, Expired, Expiring Soon)
+	r.db.WithContext(ctx).Model(&entity.POSStock{}).
+		Where("business_id = ? AND deleted_at IS NULL", businessID).
+		Count(&data.TotalStocks)
+
+	r.db.WithContext(ctx).Model(&entity.POSStock{}).
+		Where("business_id = ? AND deleted_at IS NULL AND current_quantity <= low_stock_threshold", businessID).
+		Count(&data.LowStockCount)
+
+	r.db.WithContext(ctx).Model(&entity.POSStock{}).
+		Where("business_id = ? AND deleted_at IS NULL AND current_quantity <= 0", businessID).
+		Count(&data.OutOfStockCount)
+
+	r.db.WithContext(ctx).Model(&entity.POSStock{}).
+		Where("business_id = ? AND deleted_at IS NULL AND has_shelf_life = TRUE AND nearest_shelf_life_end_date IS NOT NULL AND nearest_shelf_life_end_date < CURRENT_DATE", businessID).
+		Count(&data.ExpiredStockCount)
+
+	r.db.WithContext(ctx).Model(&entity.POSStock{}).
+		Where("business_id = ? AND deleted_at IS NULL AND has_shelf_life = TRUE AND nearest_shelf_life_end_date IS NOT NULL AND nearest_shelf_life_end_date >= CURRENT_DATE AND nearest_shelf_life_end_date <= (CURRENT_DATE + (shelf_life_alert_days || ' days')::interval)", businessID).
+		Count(&data.ExpiringSoonStockCount)
+
+	// 4. Counts & Revenue Transactions
+	r.db.WithContext(ctx).Model(&entity.POSTransaction{}).
+		Where("business_id = ? AND status = 'completed'", businessID).
+		Count(&data.TotalTransactions)
+
+	r.db.WithContext(ctx).Model(&entity.POSTransaction{}).
+		Where("business_id = ? AND status = 'completed' AND DATE(created_at) = CURRENT_DATE", businessID).
+		Count(&data.TodayTransactions)
+
+	r.db.WithContext(ctx).Model(&entity.POSTransaction{}).
+		Select("COALESCE(SUM(total_amount), 0)").
+		Where("business_id = ? AND status = 'completed'", businessID).
+		Scan(&data.TotalRevenue)
+
+	r.db.WithContext(ctx).Model(&entity.POSTransaction{}).
+		Select("COALESCE(SUM(total_amount), 0)").
+		Where("business_id = ? AND status = 'completed' AND DATE(created_at) = CURRENT_DATE", businessID).
+		Scan(&data.TodayRevenue)
+
+	// 5. Counts Staff
+	r.db.WithContext(ctx).Model(&entity.POSStaffAccount{}).
+		Where("business_id = ?", businessID).
+		Count(&data.TotalStaff)
+	r.db.WithContext(ctx).Model(&entity.POSStaffAccount{}).
+		Where("business_id = ? AND is_active = TRUE", businessID).
+		Count(&data.ActiveStaff)
+
+	// 6. Active Supplier B2B Orders
+	r.db.WithContext(ctx).Model(&entity.SupplierOrder{}).
+		Where("business_id = ? AND status IN ('pending', 'paid', 'processing', 'shipped') AND deleted_at IS NULL", businessID).
+		Count(&data.ActiveSupplierOrders)
+
+	// ── DETAIL LISTS (Top 5 masing-masing agar payload tetap ringan) ───────────
+	r.db.WithContext(ctx).
+		Preload("BusinessFront").
+		Where("business_id = ? AND deleted_at IS NULL AND current_quantity <= low_stock_threshold", businessID).
+		Order("current_quantity ASC").
+		Limit(5).
+		Find(&data.LowStocks)
+
+	r.db.WithContext(ctx).
+		Preload("BusinessFront").
+		Where("business_id = ? AND deleted_at IS NULL AND has_shelf_life = TRUE AND nearest_shelf_life_end_date IS NOT NULL AND nearest_shelf_life_end_date <= (CURRENT_DATE + (shelf_life_alert_days || ' days')::interval)", businessID).
+		Order("nearest_shelf_life_end_date ASC").
+		Limit(5).
+		Find(&data.ExpiringStocks)
+
+	r.db.WithContext(ctx).
+		Preload("Category").
+		Where("business_id = ? AND deleted_at IS NULL", businessID).
+		Order("is_bestseller DESC, is_favorite DESC, created_at DESC").
+		Limit(5).
+		Find(&data.FeaturedProducts)
+
+	r.db.WithContext(ctx).
+		Where("business_id = ?", businessID).
+		Order("is_active DESC, created_at ASC").
+		Limit(10).
+		Find(&data.StaffMembers)
+
+	r.db.WithContext(ctx).
+		Preload("BusinessFront").
+		Preload("Staff").
+		Where("business_id = ?", businessID).
+		Order("created_at DESC").
+		Limit(5).
+		Find(&data.RecentTransactions)
+
+	r.db.WithContext(ctx).
+		Where("business_id = ? AND status IN ('pending', 'paid', 'processing', 'shipped') AND deleted_at IS NULL", businessID).
+		Order("created_at DESC").
+		Limit(5).
+		Find(&data.PendingOrders)
+
+	return data, nil
+}

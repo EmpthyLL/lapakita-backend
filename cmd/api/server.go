@@ -116,6 +116,7 @@ func NewServer(cfg *config.Config, logger *logger.Logger, h *Handlers, jwtServic
 		businessGroup.Use(authMiddleware)
 		{
 			businessGroup.GET("", h.BusinessHandler.List)
+			businessGroup.GET("/:id", h.BusinessHandler.GetDetail)
 			businessGroup.POST("", h.BusinessHandler.Create)
 			businessGroup.PUT("/:id", h.BusinessHandler.Update)
 			businessGroup.DELETE("/:id", h.BusinessHandler.Delete)

@@ -46,6 +46,20 @@ func normalizeSelectedID(value string) string {
 	return value
 }
 
+func normalizeSelectedIDs(req api.BasePaginationRequest) ([]string, string, bool) {
+	selectedIDs := req.GetSelectedIDs()
+	for i, id := range selectedIDs {
+		selectedIDs[i] = normalizeSelectedID(id)
+	}
+
+	anchorID, hasAnchor := req.GetPrimaryAnchor()
+	if hasAnchor {
+		anchorID = normalizeSelectedID(anchorID)
+	}
+
+	return selectedIDs, anchorID, hasAnchor
+}
+
 // -----------------------------------------------------------------------------
 // 1. AUTOPAGINATE UNTUK QUERY GORM (SQL DATABASE)
 // -----------------------------------------------------------------------------
@@ -85,12 +99,12 @@ func AutoPaginate[T any](
 	}
 
 	var hasNextPage, hasPrevPage bool
-	selectedIDs := req.GetSelectedIDs()
+	selectedIDs, anchorID, hasAnchor := normalizeSelectedIDs(req)
 
 	// -------------------------------------------------------------------------
 	// KASUS A: SelectedID Active (Anchor Center Hydration & Bidirectional Page)
 	// -------------------------------------------------------------------------
-	if anchorID, ok := req.GetPrimaryAnchor(); ok {
+	if hasAnchor {
 		var anchor T
 		err := db.Session(&gorm.Session{}).
 			Where(fmt.Sprintf("%s = ?", pk), anchorID).
@@ -349,9 +363,9 @@ func AutoPaginateSlice[T any](
 		return
 	}
 
-	selectedIDs := req.GetSelectedIDs()
+	selectedIDs, anchorID, hasAnchor := normalizeSelectedIDs(req)
 
-	if anchorID, ok := req.GetPrimaryAnchor(); ok && matchSelected != nil {
+	if hasAnchor && matchSelected != nil {
 		anchorIdx := -1
 		for idx, item := range sourceSlice {
 			if matchSelected(item, anchorID) {

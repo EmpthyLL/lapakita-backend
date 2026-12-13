@@ -245,3 +245,37 @@ func (h *BusinessHandler) DeleteFront(c *gin.Context) {
 
 	api.Success(c, http.StatusOK, "Business front deleted successfully", nil)
 }
+
+func (h *BusinessHandler) GetDetail(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		api.Error(c, http.StatusUnauthorized, "Unauthorized")
+		return
+	}
+
+	id := c.Param("id")
+	if id == "" {
+		api.Error(c, http.StatusBadRequest, "Business ID is required")
+		return
+	}
+
+	lang := api.GetLanguageFromHeader(c)
+	res, err := h.businessUsecase.GetDetail(c.Request.Context(), dto.GetBusinessDetailRequest{
+		ID:     id,
+		UserID: userID,
+	}, lang)
+	if err != nil {
+		if err == api.ErrInvalidID {
+			api.Error(c, http.StatusBadRequest, "Invalid business ID format")
+			return
+		}
+		if err.Error() == "business not found" {
+			api.Error(c, http.StatusNotFound, "Business not found")
+			return
+		}
+		api.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	api.Success(c, http.StatusOK, "Business detail retrieved successfully", res)
+}
