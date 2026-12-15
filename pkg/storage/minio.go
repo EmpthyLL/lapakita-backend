@@ -3,7 +3,6 @@ package storage
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -104,15 +103,15 @@ func (s *MinioService) UploadFile(
 	}
 	defer file.Close()
 
-	optimizedBytes, err := optimizeReader(file, imageProfileForFolder(folder))
+	fileData, err := io.ReadAll(file)
 	if err != nil {
-		return "", fmt.Errorf("optimize image: %w", err)
+		return "", fmt.Errorf("read uploaded file: %w", err)
 	}
 
-	objectKey := s.helperBuildObjectKey(folder, fileHeader.Filename)
-	contentType := http.DetectContentType(optimizedBytes)
+	uploadedBytes, fileName, contentType := PrepareUploadFile(fileData, fileHeader.Filename, folder, fileHeader.Header.Get("Content-Type"))
+	objectKey := s.helperBuildObjectKey(folder, fileName)
 
-	_, err = s.client.PutObject(ctx, s.bucketName, objectKey, bytes.NewReader(optimizedBytes), int64(len(optimizedBytes)), minio.PutObjectOptions{
+	_, err = s.client.PutObject(ctx, s.bucketName, objectKey, bytes.NewReader(uploadedBytes), int64(len(uploadedBytes)), minio.PutObjectOptions{
 		ContentType: contentType,
 	})
 	if err != nil {
@@ -145,24 +144,20 @@ func (s *MinioService) UploadFromURL(
 	fileName string,
 	folder string,
 ) (string, error) {
-	var fileReader io.Reader
+	var fileData []byte
+	var sourceContentType string
 
 	// 1. Jika input berupa string Base64
 	if strings.HasPrefix(imageSource, "data:image") || (!strings.HasPrefix(imageSource, "http://") && !strings.HasPrefix(imageSource, "https://")) {
-		rawBase64 := imageSource
-		if idx := strings.Index(imageSource, ","); idx != -1 {
-			rawBase64 = imageSource[idx+1:]
-		}
-
-		decodedBytes, err := base64.StdEncoding.DecodeString(rawBase64)
+		decodedBytes, contentType, err := DecodeUploadSource(imageSource)
 		if err != nil {
-			s.log.Error("[MinIO] Failed to decode base64 string", zap.Error(err))
-			return "", fmt.Errorf("decode base64: %w", err)
+			s.log.Error("[MinIO] Failed to decode base64 or data URL", zap.Error(err))
+			return "", err
 		}
-
-		fileReader = bytes.NewReader(decodedBytes)
+		fileData = decodedBytes
+		sourceContentType = contentType
 	} else {
-		// 2. Jika input berupa URL HTTP/HTTPS (e.g. Avatar Google)
+		// 2. Jika input berupa URL HTTP/HTTPS
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, imageSource, nil)
 		if err != nil {
 			s.log.Error("[MinIO] Failed to create HTTP request", zap.Error(err))
@@ -189,19 +184,18 @@ func (s *MinioService) UploadFromURL(
 			return "", fmt.Errorf("download image failed with status: %s", httpResp.Status)
 		}
 
-		fileReader = httpResp.Body
+		fileData, err = io.ReadAll(httpResp.Body)
+		if err != nil {
+			return "", fmt.Errorf("read image or file from url: %w", err)
+		}
+		sourceContentType = httpResp.Header.Get("Content-Type")
 	}
 
-	optimizedBytes, err := optimizeReader(fileReader, imageProfileForFolder(folder))
-	if err != nil {
-		return "", fmt.Errorf("optimize image: %w", err)
-	}
-
+	uploadedBytes, fileName, contentType := PrepareUploadFile(fileData, fileName, folder, sourceContentType)
 	objectKey := s.helperBuildObjectKey(folder, fileName)
-	contentType := http.DetectContentType(optimizedBytes)
 
 	// 3. Eksekusi Upload ke MinIO
-	_, err = s.client.PutObject(ctx, s.bucketName, objectKey, bytes.NewReader(optimizedBytes), int64(len(optimizedBytes)), minio.PutObjectOptions{
+	_, err := s.client.PutObject(ctx, s.bucketName, objectKey, bytes.NewReader(uploadedBytes), int64(len(uploadedBytes)), minio.PutObjectOptions{
 		ContentType: contentType,
 	})
 	if err != nil {

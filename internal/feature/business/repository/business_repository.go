@@ -196,33 +196,7 @@ func (r *BusinessRepository) DeleteFront(ctx context.Context, frontID uuid.UUID)
 	})
 }
 
-type BusinessOverviewData struct {
-	Business               *entity.Business
-	TotalFronts            int64
-	ActiveFronts           int64
-	TotalProducts          int64
-	TotalCategories        int64
-	TotalStocks            int64
-	LowStockCount          int64
-	OutOfStockCount        int64
-	ExpiredStockCount      int64
-	ExpiringSoonStockCount int64
-	TotalTransactions      int64
-	TodayTransactions      int64
-	TodayRevenue           float64
-	TotalRevenue           float64
-	TotalStaff             int64
-	ActiveStaff            int64
-	ActiveSupplierOrders   int64
-	LowStocks              []entity.POSStock
-	ExpiringStocks         []entity.POSStock
-	FeaturedProducts       []entity.POSItem
-	StaffMembers           []entity.POSStaffAccount
-	RecentTransactions     []entity.POSTransaction
-	PendingOrders          []entity.SupplierOrder
-}
-
-func (r *BusinessRepository) GetDetailWithOverview(ctx context.Context, businessID uuid.UUID, userID uuid.UUID) (*BusinessOverviewData, error) {
+func (r *BusinessRepository) GetDetailWithOverview(ctx context.Context, businessID uuid.UUID, userID uuid.UUID) (*dto.BusinessOverviewData, error) {
 	var business entity.Business
 	err := r.db.WithContext(ctx).
 		Preload("BusinessType").
@@ -235,7 +209,7 @@ func (r *BusinessRepository) GetDetailWithOverview(ctx context.Context, business
 		return nil, err
 	}
 
-	data := &BusinessOverviewData{
+	data := &dto.BusinessOverviewData{
 		Business: &business,
 	}
 
@@ -308,7 +282,7 @@ func (r *BusinessRepository) GetDetailWithOverview(ctx context.Context, business
 		Where("business_id = ? AND status IN ('pending', 'paid', 'processing', 'shipped') AND deleted_at IS NULL", businessID).
 		Count(&data.ActiveSupplierOrders)
 
-	// ── DETAIL LISTS (Top 5 masing-masing agar payload tetap ringan) ───────────
+	// ── DETAIL LISTS (Hanya item pending / perlu aksi, max 5) ─────────────────
 	r.db.WithContext(ctx).
 		Preload("BusinessFront").
 		Where("business_id = ? AND deleted_at IS NULL AND current_quantity <= low_stock_threshold", businessID).
@@ -322,27 +296,6 @@ func (r *BusinessRepository) GetDetailWithOverview(ctx context.Context, business
 		Order("nearest_shelf_life_end_date ASC").
 		Limit(5).
 		Find(&data.ExpiringStocks)
-
-	r.db.WithContext(ctx).
-		Preload("Category").
-		Where("business_id = ? AND deleted_at IS NULL", businessID).
-		Order("is_bestseller DESC, is_favorite DESC, created_at DESC").
-		Limit(5).
-		Find(&data.FeaturedProducts)
-
-	r.db.WithContext(ctx).
-		Where("business_id = ?", businessID).
-		Order("is_active DESC, created_at ASC").
-		Limit(10).
-		Find(&data.StaffMembers)
-
-	r.db.WithContext(ctx).
-		Preload("BusinessFront").
-		Preload("Staff").
-		Where("business_id = ?", businessID).
-		Order("created_at DESC").
-		Limit(5).
-		Find(&data.RecentTransactions)
 
 	r.db.WithContext(ctx).
 		Where("business_id = ? AND status IN ('pending', 'paid', 'processing', 'shipped') AND deleted_at IS NULL", businessID).

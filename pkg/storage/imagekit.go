@@ -3,7 +3,6 @@ package storage
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -60,18 +59,19 @@ func (s *ImageKitService) UploadFile(
 		return "", fmt.Errorf("open file: %w", err)
 	}
 	defer file.Close()
-	optimizedBytes, err := optimizeReader(file, imageProfileForFolder(folder))
+	fileData, err := io.ReadAll(file)
 	if err != nil {
-		return "", fmt.Errorf("optimize image: %w", err)
+		return "", fmt.Errorf("read uploaded file: %w", err)
 	}
 
+	uploadedBytes, fileName, _ := PrepareUploadFile(fileData, fileHeader.Filename, folder, fileHeader.Header.Get("Content-Type"))
 	targetFolder := s.helperBuildFolderPath(folder)
 
 	resp, err := s.client.Files.Upload(
 		ctx,
 		imagekit.FileUploadParams{
-			File:     bytes.NewReader(optimizedBytes),
-			FileName: fileHeader.Filename,
+			File:     bytes.NewReader(uploadedBytes),
+			FileName: fileName,
 			Folder:   imagekit.String(targetFolder),
 		},
 	)
@@ -94,22 +94,18 @@ func (s *ImageKitService) UploadFromURL(
 	fileName string,
 	folder string,
 ) (string, error) {
-	var fileReader io.Reader
+	var fileData []byte
+	var sourceContentType string
 
 	// 1. Jika input berupa string Base64
 	if strings.HasPrefix(imageSource, "data:image") || (!strings.HasPrefix(imageSource, "http://") && !strings.HasPrefix(imageSource, "https://")) {
-		rawBase64 := imageSource
-		if idx := strings.Index(imageSource, ","); idx != -1 {
-			rawBase64 = imageSource[idx+1:]
-		}
-
-		decodedBytes, err := base64.StdEncoding.DecodeString(rawBase64)
+		decodedBytes, contentType, err := DecodeUploadSource(imageSource)
 		if err != nil {
-			s.log.Error("[ImageKit] Failed to decode base64 string", zap.Error(err))
-			return "", fmt.Errorf("decode base64: %w", err)
+			s.log.Error("[ImageKit] Failed to decode base64 or data URL", zap.Error(err))
+			return "", err
 		}
-
-		fileReader = bytes.NewReader(decodedBytes)
+		fileData = decodedBytes
+		sourceContentType = contentType
 	} else {
 		// 2. Jika input berupa URL HTTP/HTTPS (URL Avatar Google)
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, imageSource, nil)
@@ -138,21 +134,21 @@ func (s *ImageKitService) UploadFromURL(
 			return "", fmt.Errorf("download image failed with status: %s", httpResp.Status)
 		}
 
-		fileReader = httpResp.Body
+		fileData, err = io.ReadAll(httpResp.Body)
+		if err != nil {
+			return "", fmt.Errorf("read image or file from url: %w", err)
+		}
+		sourceContentType = httpResp.Header.Get("Content-Type")
 	}
 
-	optimizedBytes, err := optimizeReader(fileReader, imageProfileForFolder(folder))
-	if err != nil {
-		return "", fmt.Errorf("optimize image: %w", err)
-	}
-
+	uploadedBytes, fileName, _ := PrepareUploadFile(fileData, fileName, folder, sourceContentType)
 	targetFolder := s.helperBuildFolderPath(folder)
 
 	// 3. Eksekusi Upload ke ImageKit menggunakan io.Reader
 	resp, err := s.client.Files.Upload(
 		ctx,
 		imagekit.FileUploadParams{
-			File:     bytes.NewReader(optimizedBytes),
+			File:     bytes.NewReader(uploadedBytes),
 			FileName: fileName,
 			Folder:   imagekit.String(targetFolder),
 		},

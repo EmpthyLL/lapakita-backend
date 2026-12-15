@@ -44,10 +44,6 @@ func (u *BusinessUsecase) GetDetail(ctx context.Context, req dto.GetBusinessDeta
 			CurrentQuantity:   s.CurrentQuantity,
 			LowStockThreshold: s.LowStockThreshold,
 		}
-		if s.BusinessFrontID != nil {
-			fid := api.EncodeResponse(*s.BusinessFrontID)
-			item.FrontID = &fid
-		}
 		if s.BusinessFront != nil {
 			item.FrontName = &s.BusinessFront.StoreName
 		}
@@ -64,10 +60,6 @@ func (u *BusinessUsecase) GetDetail(ctx context.Context, req dto.GetBusinessDeta
 			CurrentQuantity:   s.CurrentQuantity,
 			LowStockThreshold: s.LowStockThreshold,
 		}
-		if s.BusinessFrontID != nil {
-			fid := api.EncodeResponse(*s.BusinessFrontID)
-			item.FrontID = &fid
-		}
 		if s.BusinessFront != nil {
 			item.FrontName = &s.BusinessFront.StoreName
 		}
@@ -80,61 +72,14 @@ func (u *BusinessUsecase) GetDetail(ctx context.Context, req dto.GetBusinessDeta
 		expiringStocks = append(expiringStocks, item)
 	}
 
-	featuredProducts := make([]dto.OverviewProductItem, 0, len(raw.FeaturedProducts))
-	for _, p := range raw.FeaturedProducts {
-		prod := dto.OverviewProductItem{
-			ID:            api.EncodeResponse(p.ID),
-			Name:          p.Name,
-			SKU:           p.SKU,
-			ItemType:      p.ItemType,
-			Price:         p.Price,
-			DiscountPrice: p.DiscountPrice,
-			IsFavorite:    p.IsFavorite,
-			IsBestseller:  p.IsBestseller,
-		}
-		if p.Category != nil {
-			prod.CategoryName = &p.Category.Name
-		}
-		featuredProducts = append(featuredProducts, prod)
-	}
-
-	staffMembers := make([]dto.OverviewStaffItem, 0, len(raw.StaffMembers))
-	for _, st := range raw.StaffMembers {
-		staffMembers = append(staffMembers, dto.OverviewStaffItem{
-			ID:       api.EncodeResponse(st.ID),
-			Name:     st.Name,
-			RoleName: st.RoleName,
-			IsActive: st.IsActive,
-		})
-	}
-
-	recentTxs := make([]dto.OverviewRecentTransactionItem, 0, len(raw.RecentTransactions))
-	for _, tx := range raw.RecentTransactions {
-		txItem := dto.OverviewRecentTransactionItem{
-			ID:            api.EncodeResponse(tx.ID),
-			ReceiptNumber: tx.ReceiptNumber,
-			TotalAmount:   tx.TotalAmount,
-			PaymentMethod: tx.PaymentMethod,
-			Status:        tx.Status,
-			CreatedAt:     tx.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
-		}
-		if tx.BusinessFront != nil {
-			txItem.FrontName = &tx.BusinessFront.StoreName
-		}
-		if tx.Staff != nil {
-			txItem.StaffName = &tx.Staff.Name
-		}
-		recentTxs = append(recentTxs, txItem)
-	}
-
-	pendingOrders := make([]dto.OverviewSupplierOrderItem, 0, len(raw.PendingOrders))
+	pendingOrders := make([]dto.OverviewPendingOrderItem, 0, len(raw.PendingOrders))
 	for _, ord := range raw.PendingOrders {
-		pendingOrders = append(pendingOrders, dto.OverviewSupplierOrderItem{
+		pendingOrders = append(pendingOrders, dto.OverviewPendingOrderItem{
 			ID:             api.EncodeResponse(ord.ID),
 			OrderNumber:    ord.OrderNumber,
-			TotalAmount:    ord.TotalAmount,
 			Status:         ord.Status,
 			ShippingStatus: ord.ShippingStatus,
+			TotalAmount:    ord.TotalAmount,
 			CreatedAt:      ord.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
 		})
 	}
@@ -168,9 +113,6 @@ func (u *BusinessUsecase) GetDetail(ctx context.Context, req dto.GetBusinessDeta
 			ActiveSupplierOrders:   raw.ActiveSupplierOrders,
 			LowStocks:              lowStocks,
 			ExpiringStocks:         expiringStocks,
-			FeaturedProducts:       featuredProducts,
-			StaffMembers:           staffMembers,
-			RecentTransactions:     recentTxs,
 			PendingOrders:          pendingOrders,
 		},
 	}, nil
