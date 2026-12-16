@@ -26,6 +26,7 @@ type ListBusinessItemResponse struct {
 	Name             string                      `json:"name"`
 	LogoURL          *string                     `json:"logo_url,omitempty"`
 	BusinessTypeName string                      `json:"business_type_name"`
+	BusinessTypeID   string                      `json:"business_type_id"`
 	Fronts           []BusinessFrontItemResponse `json:"fronts"`
 	TotalFronts      int64                       `json:"total_fronts"`
 	CreatedAt        string                      `json:"created_at"`
