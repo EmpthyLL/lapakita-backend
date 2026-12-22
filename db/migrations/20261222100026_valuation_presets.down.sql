@@ -1,0 +1,1 @@
+TRUNCATE TABLE stall_valuation_presets CASCADE;

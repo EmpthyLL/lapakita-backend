@@ -1,10 +1,10 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- =============================================================================
 -- ENUM DEFINITIONS (Core Types)
 -- =============================================================================
 
--- Level Kontrol Operasional & Dependensi Lapak
 CREATE TYPE stall_permanence_type AS ENUM ('permanent', 'semi-permanent', 'temporary');
 CREATE TYPE stall_placement_type AS ENUM ('indoor', 'semi-outdoor', 'outdoor');
 
@@ -13,8 +13,9 @@ CREATE TYPE attendance_requirement_type AS ENUM ('mandatory_full', 'flexible_day
 CREATE TYPE cancellation_policy_type AS ENUM ('pro_rata', 'deposit_refundable', 'non_refundable');
 
 -- =============================================================================
--- 1. USERS, IDENTITIES & MULTI-ROLE PROFILES
+-- 1. USERS, IDENTITIES, SUBSCRIPTIONS & PAYMENT METHODS
 -- =============================================================================
+
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(255) NOT NULL,
@@ -26,13 +27,11 @@ CREATE TABLE users (
     role_profiles JSONB DEFAULT '{}'::jsonb,
     
     active_role VARCHAR(32) DEFAULT 'venture', -- 'venture', 'owner', 'supplier'
-    subscription_plan VARCHAR(32) DEFAULT 'free',
-    subscription_expires_at TIMESTAMP WITH TIME ZONE,
     
-    -- ── ANTI-SPAM & LEASE COMMITMENT TRACKER ─────────────────────────────────
-    unpaid_cancelled_applications_count INT DEFAULT 0, -- Counter pengajuan disetujui tapi ghosting (reset rolling 30 hari)
-    is_flagged_for_commitment_deposit BOOLEAN DEFAULT FALSE, -- Flag wajib bayar 35% commitment deposit
-    commitment_flag_expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL, -- Masa sanksi commitment deposit (misal 30 hari)
+    -- Anti-spam & lease commitment tracker
+    unpaid_cancelled_applications_count INT DEFAULT 0,
+    is_flagged_for_commitment_deposit BOOLEAN DEFAULT FALSE,
+    commitment_flag_expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -40,16 +39,35 @@ CREATE TABLE users (
 
 CREATE INDEX idx_users_email ON users(email);
 
+CREATE TABLE user_subscriptions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role_type VARCHAR(32) NOT NULL CHECK (role_type IN ('venture', 'owner', 'supplier')),
+    
+    status VARCHAR(32) NOT NULL DEFAULT 'inactive', -- 'active', 'inactive', 'expired'
+    plan_source VARCHAR(32) NOT NULL DEFAULT 'single', -- 'single', 'bundle'
+    started_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    
+    last_payment_transaction_id UUID DEFAULT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, role_type)
+);
+
+CREATE INDEX idx_user_subscriptions_user_id ON user_subscriptions(user_id);
+CREATE INDEX idx_user_subscriptions_status ON user_subscriptions(status, expires_at);
+
 CREATE TABLE user_identity_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     
-    country_code VARCHAR(8) NOT NULL DEFAULT 'ID',            -- Kode negara (ISO Alpha-2 e.g. 'ID', 'US')
+    country_code VARCHAR(8) NOT NULL DEFAULT 'ID',
     document_type VARCHAR(32) NOT NULL DEFAULT 'national_id', -- 'national_id', 'passport', 'residence_permit'
-    document_label VARCHAR(100) NOT NULL DEFAULT 'KTP',       -- Label tampilan (e.g. 'KTP Utama', 'Paspor Indonesia')
-    full_name_identity VARCHAR(255) NOT NULL,                  -- Nama lengkap sesuai dokumen
-    document_number VARCHAR(64) NOT NULL,                      -- NIK / No. Paspor / No. Izin Tinggal
-    document_photo_url TEXT NOT NULL,                          -- Foto Dokumen ber-watermark
+    document_label VARCHAR(100) NOT NULL DEFAULT 'KTP',
+    full_name_identity VARCHAR(255) NOT NULL,
+    document_number VARCHAR(64) NOT NULL,
+    document_photo_url TEXT NOT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -58,16 +76,16 @@ CREATE TABLE user_identity_profiles (
 CREATE INDEX idx_user_identity_doc_num ON user_identity_profiles(document_number);
 CREATE INDEX idx_user_identity_user_id ON user_identity_profiles(user_id);
 
--- Rekening Bank User (Penarikan Dana Escrow / Payout)
-CREATE TABLE payout_methods (
+-- Rekening Bank / E-Wallet User (Pembayaran & Penarikan Dana)
+CREATE TABLE payment_methods (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     
-    payout_type VARCHAR(32) NOT NULL DEFAULT 'bank_account', -- 'bank_account' atau 'e_wallet'
+    method_type VARCHAR(32) NOT NULL DEFAULT 'bank_account', -- 'bank_account', 'e_wallet'
     provider_code VARCHAR(32) NOT NULL,                      -- e.g. 'BCA', 'MANDIRI', 'GOPAY', 'OVO', 'DANA'
-    provider_name VARCHAR(128) NOT NULL,                     -- e.g. 'Bank Central Asia' atau 'GoPay'
-    account_number VARCHAR(64) NOT NULL,                     -- Nomor Rekening atau Nomor HP E-Wallet
-    account_holder_name VARCHAR(255) NOT NULL,               -- Nama Pemilik Rekening/Akun
+    provider_name VARCHAR(128) NOT NULL,
+    account_number VARCHAR(64) NOT NULL,
+    account_holder_name VARCHAR(255) NOT NULL,
     
     is_primary BOOLEAN DEFAULT FALSE,
     
@@ -75,35 +93,53 @@ CREATE TABLE payout_methods (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_payout_methods_user_id ON payout_methods(user_id);
+CREATE INDEX idx_payment_methods_user_id ON payment_methods(user_id);
 
 -- =============================================================================
--- 2. BUSINESS TYPES, BUSINESSES & SALES CHANNELS (FRONTS)
+-- 2. BUSINESS TYPES, STALL VALUATION PRESETS, BUSINESSES & FRONTS
 -- =============================================================================
 
+-- Murni master kategori multi-bahasa (tanpa angka benchmark & preset)
 CREATE TABLE business_types (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    
-    -- Label & Group Name Multi-Bahasa (I18n)
     label_lang JSONB NOT NULL DEFAULT '{"en": "", "id": ""}'::jsonb,
     group_name_lang JSONB NOT NULL DEFAULT '{"en": "", "id": ""}'::jsonb,
-    
-    -- Financial Benchmarks
-    default_bep_months INT NOT NULL DEFAULT 6,
-    default_capital NUMERIC(15, 2) NOT NULL DEFAULT 35000000.00,
-    avg_gross_margin_ratio NUMERIC(5, 4) NOT NULL DEFAULT 0.5000,
-    industry_rent_to_revenue_ratio NUMERIC(5, 4) NOT NULL DEFAULT 0.1500,
-    
-    -- Presets Per Permanence Tab (Permanent, Semi-Permanent, Temporary)
-    permanence_presets JSONB NOT NULL DEFAULT '{}'::jsonb,
-    
-    -- Target Landmark Tags
-    recommended_landmarks JSONB DEFAULT '[]'::jsonb,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP WITH TIME ZONE DEFAULT NULL
 );
+
+-- Single source of truth untuk valuasi harga stall & preset pencarian business_type
+CREATE TABLE stall_valuation_presets (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    preset_category VARCHAR(32) NOT NULL,
+    -- 'permanence', 'property_type', 'placement', 'facility', 'landmark', 'floor_rate', 'size_rate'
+    preset_key VARCHAR(64) NOT NULL,
+    label VARCHAR(255) NOT NULL,
+
+    -- Khusus landmark: rentang jarak (km). NULL pada max_distance_km = tanpa batas atas (> 10 km)
+    min_distance_km NUMERIC(6, 2) DEFAULT NULL,
+    max_distance_km NUMERIC(6, 2) DEFAULT NULL,
+
+    -- 'flat'       : ditambah langsung (Rp)
+    -- 'per_unit'   : dikali jumlah unit (floor_count atau size_sqm)
+    -- 'multiplier' : pengali subtotal (contoh: 1.00 = netral, 1.15 = +15%)
+    calculation_mode VARCHAR(16) NOT NULL DEFAULT 'flat',
+    min_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    mid_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    max_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+
+    -- Daftar business_type_id yang cocok (opsional, untuk rekomendasi/filtering)
+    applicable_business_type_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_stall_valuation_presets_lookup
+    ON stall_valuation_presets (preset_category, preset_key, is_active);
 
 CREATE TABLE businesses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -119,14 +155,13 @@ CREATE TABLE businesses (
 CREATE INDEX idx_businesses_user_id ON businesses(user_id);
 CREATE INDEX idx_businesses_deleted_at ON businesses(deleted_at);
 
--- Channel Penjualan / Etalase Bisnis (Offline Kios, Shopee, Tokopedia, GoFood, GrabFood, dll)
 CREATE TABLE business_fronts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     
     platform VARCHAR(64) NOT NULL,               -- 'offline_stall', 'shopee', 'tokopedia', 'gofood', 'grabfood', 'website', 'other'
-    store_name VARCHAR(255) NOT NULL,            -- e.g. "Kopi Susu - Kios Margonda" atau "Kopi Susu Official Shopee"
-    store_url TEXT DEFAULT NULL,                 -- Opsional (misal NULL jika offline_stall)
+    store_name VARCHAR(255) NOT NULL,
+    store_url TEXT DEFAULT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -144,7 +179,7 @@ CREATE INDEX idx_business_fronts_deleted_at ON business_fronts(deleted_at);
 CREATE TABLE supplier_profiles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    supplier_code VARCHAR(32) UNIQUE NOT NULL, -- e.g. "SUP-88291"
+    supplier_code VARCHAR(32) UNIQUE NOT NULL,
     company_name VARCHAR(255) NOT NULL,
     description TEXT,
     logo_url TEXT,
@@ -176,7 +211,7 @@ CREATE INDEX idx_supplier_regulars_venture_user_id ON supplier_regulars(venture_
 CREATE INDEX idx_supplier_regulars_supplier_user_id ON supplier_regulars(supplier_user_id);
 
 -- =============================================================================
--- 4. PHYSICAL STALLS (SINGLE SOURCE OF TRUTH UNTUK SEMUA LAPAK & BAZAAR)
+-- 4. PHYSICAL STALLS
 -- =============================================================================
 
 CREATE TABLE stalls (
@@ -185,27 +220,22 @@ CREATE TABLE stalls (
     title VARCHAR(255) NOT NULL,
     description TEXT,
     
-    -- Klasifikasi Properti
-    property_type VARCHAR(64) NOT NULL,                  -- e.g., 'shophouse', 'mall-shop', 'bazaar-booth'
+    property_type VARCHAR(64) NOT NULL,
     permanence_type stall_permanence_type NOT NULL DEFAULT 'permanent',
     placement stall_placement_type NOT NULL DEFAULT 'indoor',
     
-    -- Physical Specs (Opsional untuk Semi / Temporary)
     size_sqm NUMERIC(8, 2) DEFAULT NULL,
     length_meters NUMERIC(6, 2) DEFAULT NULL,
     width_meters NUMERIC(6, 2) DEFAULT NULL,
     floor_level INT DEFAULT 1,
     electricity_capacity_va INT DEFAULT 1300,
 
-    -- ── 1. SEMI-PERMANENT CONTEXT (Parent Complex & Operating Hours) ──
-    parent_complex_name VARCHAR(255) DEFAULT NULL,       -- e.g. "Plaza Margonda", "Pasar Johar"
-    operating_hours JSONB DEFAULT NULL,                  -- e.g. {"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}
+    parent_complex_name VARCHAR(255) DEFAULT NULL,
+    operating_hours JSONB DEFAULT NULL,
 
-    -- ── 2. TEMPORARY CONTEXT (Event Schedule & Slots) ──
-    event_schedule JSONB DEFAULT NULL,                   -- e.g. {"event_name": "Ramadan Fest", "start_date": "2026-03-20", "end_date": "2026-03-23", "registration_deadline": "2026-03-15"}
-    slot_info JSONB DEFAULT NULL,                        -- e.g. {"total_slots": 20, "available_slots": 6}
+    event_schedule JSONB DEFAULT NULL,
+    slot_info JSONB DEFAULT NULL,
 
-    -- Location Data
     street_address TEXT NOT NULL,
     suburb VARCHAR(128),
     district VARCHAR(128),
@@ -220,8 +250,7 @@ CREATE TABLE stalls (
     embedded_map_url TEXT,
     nearby_landmarks JSONB DEFAULT '[]'::jsonb,
 
-    -- Multi-Cycle Rates
-    allowed_payment_cycles JSONB NOT NULL DEFAULT '["month"]'::jsonb, -- e.g. ["day", "month"]
+    allowed_payment_cycles JSONB NOT NULL DEFAULT '["month"]'::jsonb,
     daily_rate NUMERIC(15, 2) DEFAULT NULL,
     monthly_rate NUMERIC(15, 2) DEFAULT NULL,
     quarterly_rate NUMERIC(15, 2) DEFAULT NULL,
@@ -229,27 +258,23 @@ CREATE TABLE stalls (
     yearly_rate NUMERIC(15, 2) DEFAULT NULL,
     security_deposit NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
 
-    -- ── 3. LEASE TERMS & OPTIONS ──
-    minimum_lease_months INT DEFAULT NULL,                -- Digunakan oleh Permanent & Semi-Permanent
-    minimum_lease_days INT DEFAULT NULL,                  -- Digunakan oleh Temporary Event
-    start_date_options JSONB DEFAULT '[]'::jsonb,        -- Permanent: ["1", "15", "eom"], Temp: ["event_day_1", "event_day_2", "event_week_1"]
+    minimum_lease_months INT DEFAULT NULL,
+    minimum_lease_days INT DEFAULT NULL,
+    start_date_options JSONB DEFAULT '[]'::jsonb,
     
-    -- Aturan Sewa Event Khusus Temporary (Nullable untuk Permanent & Semi)
     event_operating_days event_operating_days_type DEFAULT NULL,
     event_attendance_requirement attendance_requirement_type DEFAULT NULL,
     event_cancellation_policy cancellation_policy_type DEFAULT NULL,
 
     utility_terms TEXT,
 
-    -- Facilities & Matchmaking
-    facility_values JSONB DEFAULT '[]'::jsonb,           -- e.g. ["power", "water", "trash-area"]
-    allowed_business_type_ids JSONB DEFAULT '[]'::jsonb, -- Filter bisnis yang diizinkan
+    facility_values JSONB DEFAULT '[]'::jsonb,
+    allowed_business_type_ids JSONB DEFAULT '[]'::jsonb,
     house_rules JSONB DEFAULT '[]'::jsonb,
     
-    display_media JSONB NOT NULL,                        -- { mainImage, facilityImages: [] }
+    display_media JSONB NOT NULL,
     legal_documents JSONB DEFAULT '[]'::jsonb,
 
-    -- Ratings & State
     rating_avg NUMERIC(3, 2) DEFAULT 0.00,
     review_count INT DEFAULT 0,
     is_published BOOLEAN DEFAULT FALSE,
@@ -267,41 +292,32 @@ CREATE INDEX idx_stalls_is_published ON stalls(is_published);
 CREATE INDEX idx_stalls_lat_lon ON stalls(latitude, longitude);
 CREATE INDEX idx_stalls_deleted_at ON stalls(deleted_at);
 
-
 -- =============================================================================
--- 5. LEASE CONTRACTS & REVIEWS (KONTEKS SEWA-MENYEWA -> TENANT)
+-- 5. LEASE CONTRACTS, REVIEWS, INSPECTIONS, DAMAGE CLAIMS & KEY REQUESTS
 -- =============================================================================
 
 CREATE TABLE lease_contracts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    
-    -- Relasi Entitas Utama (Murni Subjek Hukum & Objek Properti)
     stall_id UUID NOT NULL REFERENCES stalls(id),
     tenant_user_id UUID NOT NULL REFERENCES users(id),
     stall_owner_id UUID NOT NULL REFERENCES users(id),
     
-    -- Snapshots Identitas Dokumen Legal (Di-lock saat pengajuan)
-    tenant_identity_snapshot JSONB NOT NULL, 
-    owner_identity_snapshot JSONB NOT NULL, 
+    tenant_identity_snapshot JSONB NOT NULL,
+    owner_identity_snapshot JSONB NOT NULL,
 
-    -- Rincian Nilai & Durasi Sewa
-    selected_period VARCHAR(32) NOT NULL,            -- e.g. "1_year", "3_months", "event_4_days"
+    selected_period VARCHAR(32) NOT NULL,
     agreed_rent_rate NUMERIC(15, 2) NOT NULL,
     agreed_security_deposit NUMERIC(15, 2) NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    billing_cycle VARCHAR(32) NOT NULL,               -- 'day', 'month', 'quarter', 'year'
+    billing_cycle VARCHAR(32) NOT NULL,
 
-    -- Digital Signature Audit Trail
     tenant_signature JSONB NOT NULL,
     owner_signature JSONB DEFAULT NULL,
     contract_hash_sha256 VARCHAR(64) DEFAULT NULL,
 
-    -- Status Kontrak Utama
-    status VARCHAR(32) NOT NULL DEFAULT 'pending_approval', 
-    -- 'pending_approval', 'payment_pending', 'active', 'rejected', 'cancelled', 'completed'
+    status VARCHAR(32) NOT NULL DEFAULT 'pending_approval',
     
-    -- Simple Deposit Refund Tracker
     is_deposit_refunded BOOLEAN DEFAULT FALSE,
     refunded_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     
@@ -328,42 +344,29 @@ CREATE TABLE stall_reviews (
 
 CREATE INDEX idx_stall_reviews_stall_id ON stall_reviews(stall_id);
 
--- =============================================================================
--- INSPEKSI, KLAIM KERUSAKAN & PERMINTAAN KUNCI LAPAK
--- =============================================================================
-
--- 1. INSPEKSI KONDISI LAPAK (Move-in / Move-out Check)
 CREATE TABLE stall_inspections (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     lease_contract_id UUID NOT NULL REFERENCES lease_contracts(id) ON DELETE CASCADE,
-    
-    inspector_role VARCHAR(16) NOT NULL,                 -- 'owner' atau 'tenant'
-    inspection_type VARCHAR(32) NOT NULL,                -- 'move_in' atau 'move_out'
+    inspector_role VARCHAR(16) NOT NULL,
+    inspection_type VARCHAR(32) NOT NULL,
     notes TEXT,
-    photos JSONB NOT NULL DEFAULT '[]'::jsonb,           -- Bukti foto kondisi fisik
-    checked_items JSONB NOT NULL DEFAULT '{}'::jsonb,    -- e.g. {"lock_cylinder": "good", "electricity": "ok"}
-    
+    photos JSONB NOT NULL DEFAULT '[]'::jsonb,
+    checked_items JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX idx_stall_inspections_contract ON stall_inspections(lease_contract_id);
 
-
--- 2. LAPORAN & KLAIM KERUSAKAN (Damage & Utility Arrears Claims)
 CREATE TABLE damage_claims (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     lease_contract_id UUID NOT NULL REFERENCES lease_contracts(id) ON DELETE CASCADE,
-    
-    claim_reason TEXT NOT NULL,                          -- Rincian kerusakan / tunggakan utilitas
-    claimed_amount NUMERIC(15, 2) NOT NULL,             -- Nominal pemotongan deposit yang diminta Owner
-    proof_photos JSONB NOT NULL DEFAULT '[]'::jsonb,     -- Bukti foto kerusakan
-    
-    status VARCHAR(32) NOT NULL DEFAULT 'pending',       -- 'pending', 'accepted_by_tenant', 'appealed', 'resolved'
+    claim_reason TEXT NOT NULL,
+    claimed_amount NUMERIC(15, 2) NOT NULL,
+    proof_photos JSONB NOT NULL DEFAULT '[]'::jsonb,
+    status VARCHAR(32) NOT NULL DEFAULT 'pending',
     tenant_response_notes TEXT DEFAULT NULL,
-    
-    resolved_amount NUMERIC(15, 2) DEFAULT NULL,         -- Nominal kesepakatan akhir
+    resolved_amount NUMERIC(15, 2) DEFAULT NULL,
     resolved_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
-    
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -371,19 +374,14 @@ CREATE TABLE damage_claims (
 CREATE INDEX idx_damage_claims_contract ON damage_claims(lease_contract_id);
 CREATE INDEX idx_damage_claims_status ON damage_claims(status);
 
-
--- 3. PERMINTAAN KUNCI & AKSES (Key Handover & Loss Management)
 CREATE TABLE key_requests (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     lease_contract_id UUID NOT NULL REFERENCES lease_contracts(id) ON DELETE CASCADE,
-    
-    request_type VARCHAR(32) NOT NULL,                  -- 'initial_handover', 'duplicate_spare', 'lost_key'
+    request_type VARCHAR(32) NOT NULL,
     notes TEXT,
-    fee_amount NUMERIC(15, 2) DEFAULT 0.00,             -- Biaya jika duplikat / ganti silinder akibat kelalaian
-    
-    status VARCHAR(32) NOT NULL DEFAULT 'pending',       -- 'pending', 'approved', 'completed', 'rejected'
+    fee_amount NUMERIC(15, 2) DEFAULT 0.00,
+    status VARCHAR(32) NOT NULL DEFAULT 'pending',
     handled_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
-    
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -391,26 +389,86 @@ CREATE TABLE key_requests (
 CREATE INDEX idx_key_requests_contract ON key_requests(lease_contract_id);
 
 -- =============================================================================
--- 6. POS, INVENTORY STOCKS & STOCK LEDGER (VENTURE OPERATIONS)
+-- 6. FUND ALLOCATIONS (SPEND-ONLY) & ALLOCATION ALERTS
 -- =============================================================================
+
+CREATE TABLE fund_allocations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    business_front_id UUID REFERENCES business_fronts(id) ON DELETE CASCADE, -- NULL = pool level bisnis (whole business / allocator)
+    
+    balance NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    low_balance_threshold NUMERIC(15, 2) NOT NULL DEFAULT 100000.00,
+    is_active BOOLEAN DEFAULT TRUE,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(business_id, business_front_id)
+);
+
+CREATE INDEX idx_fund_allocations_business ON fund_allocations(business_id);
 
 CREATE TABLE pos_staff_accounts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     name VARCHAR(255) NOT NULL,
     pin_code_hash VARCHAR(255) NOT NULL,
-    
-    -- Role & Granular Permissions (Tanpa tabel role terpisah)
-    role_name VARCHAR(100) NOT NULL DEFAULT 'Cashier', -- Bebas diisi / auto-fill dari preset (e.g. 'Cashier', 'Inventory Clerk', 'Store Supervisor')
-    permissions JSONB NOT NULL DEFAULT '[]'::jsonb, -- Array hardcoded permission keys
-    assigned_front_ids JSONB NOT NULL DEFAULT '[]'::jsonb, -- Opsional: kosong = akses semua front, terisi = dikunci ke front/cabang tertentu
-    
+    role_name VARCHAR(100) NOT NULL DEFAULT 'Cashier', -- e.g. 'Cashier', 'Stocker', 'Allocator'
+    permissions JSONB NOT NULL DEFAULT '[]'::jsonb,
+    assigned_front_ids JSONB NOT NULL DEFAULT '[]'::jsonb, -- Kosong = akses seluruh front
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX idx_pos_staff_business_id ON pos_staff_accounts(business_id);
+
+CREATE TABLE fund_allocation_histories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    fund_allocation_id UUID NOT NULL REFERENCES fund_allocations(id) ON DELETE CASCADE,
+    business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    business_front_id UUID REFERENCES business_fronts(id) ON DELETE SET NULL,
+    
+    movement_type VARCHAR(32) NOT NULL, -- 'top_up', 'supplier_order_spend', 'transfer_in', 'transfer_out', 'refund_in'
+    amount_change NUMERIC(15, 2) NOT NULL,
+    real_balance_before NUMERIC(15, 2) NOT NULL,
+    real_balance_after NUMERIC(15, 2) NOT NULL,
+    
+    reference_type VARCHAR(32) DEFAULT NULL,
+    reference_id UUID DEFAULT NULL,
+    notes TEXT DEFAULT NULL,
+    created_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_by_staff_id UUID REFERENCES pos_staff_accounts(id) ON DELETE SET NULL,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_fund_alloc_histories_alloc ON fund_allocation_histories(fund_allocation_id, created_at DESC);
+
+CREATE TABLE fund_allocation_requests (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    fund_allocation_id UUID NOT NULL REFERENCES fund_allocations(id) ON DELETE CASCADE,
+    business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    business_front_id UUID REFERENCES business_fronts(id) ON DELETE SET NULL,
+    
+    requested_by_staff_id UUID REFERENCES pos_staff_accounts(id) ON DELETE SET NULL,
+    requested_amount NUMERIC(15, 2) NOT NULL,
+    reason TEXT DEFAULT NULL,
+    
+    status VARCHAR(32) NOT NULL DEFAULT 'pending', -- 'pending', 'approved', 'rejected', 'fulfilled'
+    reviewed_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    reviewed_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_fund_alloc_requests_status ON fund_allocation_requests(business_id, status);
+
+-- =============================================================================
+-- 7. POS, MASTER STOCK, FRONT DISTRIBUTION & TRANSFERS
+-- =============================================================================
 
 CREATE TABLE pos_categories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -421,25 +479,23 @@ CREATE TABLE pos_categories (
     deleted_at TIMESTAMP WITH TIME ZONE DEFAULT NULL
 );
 
--- 1. POS STOCKS: Inventori Fisik / Bahan Baku / Barang Mentah per Front
 CREATE TABLE pos_stocks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
-    business_front_id UUID REFERENCES business_fronts(id) ON DELETE CASCADE, -- NULL jika gudang pusat bisnis
+    business_front_id UUID REFERENCES business_fronts(id) ON DELETE CASCADE,
     
-    name VARCHAR(255) NOT NULL,                        -- e.g. "Susu UHT 1L", "Paracetamol 500mg", "Cat Tembok 5kg", "Oli Mesin 1L"
+    name VARCHAR(255) NOT NULL,
     sku VARCHAR(64),
-    unit VARCHAR(32) NOT NULL DEFAULT 'pcs',           -- 'gram', 'ml', 'pcs', 'cm', 'box', 'liter'
+    unit VARCHAR(32) NOT NULL DEFAULT 'pcs',
     
     current_quantity NUMERIC(15, 3) NOT NULL DEFAULT 0,
     low_stock_threshold NUMERIC(15, 3) NOT NULL DEFAULT 5,
-    cost_per_unit NUMERIC(15, 4) NOT NULL DEFAULT 0,   -- HPP rata-rata per 1 unit (untuk hitung modal item otomatis)
+    cost_per_unit NUMERIC(15, 4) NOT NULL DEFAULT 0,
     
-    -- Pelacakan Umur Simpan (Shelf Life)
     has_shelf_life BOOLEAN NOT NULL DEFAULT FALSE,
-    default_shelf_life_days INT DEFAULT NULL,          -- Estimasi umur simpan standar dalam hari (opsional, bantu auto-fill saat restock)
-    shelf_life_alert_days INT NOT NULL DEFAULT 7,      -- Reminder H-berapa sebelum batas shelf life tercapai
-    nearest_shelf_life_end_date DATE DEFAULT NULL,     -- Tanggal batas shelf life terdekat untuk alert & analitik penjualan lambat
+    default_shelf_life_days INT DEFAULT NULL,
+    shelf_life_alert_days INT NOT NULL DEFAULT 7,
+    nearest_shelf_life_end_date DATE DEFAULT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -450,25 +506,54 @@ CREATE INDEX idx_pos_stocks_business_id ON pos_stocks(business_id);
 CREATE INDEX idx_pos_stocks_front_id ON pos_stocks(business_front_id);
 CREATE INDEX idx_pos_stocks_shelf_life ON pos_stocks(business_id, nearest_shelf_life_end_date) WHERE has_shelf_life = TRUE;
 
--- 2. POS STOCK HISTORIES: Audit Trail Mutasi Stok + Batch & Shelf Life
+CREATE TABLE pos_front_stocks (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    business_front_id UUID NOT NULL REFERENCES business_fronts(id) ON DELETE CASCADE,
+    pos_stock_id UUID NOT NULL REFERENCES pos_stocks(id) ON DELETE CASCADE,
+    
+    current_quantity NUMERIC(15, 3) NOT NULL DEFAULT 0,
+    low_stock_threshold NUMERIC(15, 3) NOT NULL DEFAULT 5,
+    is_enabled BOOLEAN DEFAULT TRUE,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(business_front_id, pos_stock_id)
+);
+
+CREATE TABLE pos_stock_transfers (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    pos_stock_id UUID NOT NULL REFERENCES pos_stocks(id) ON DELETE CASCADE,
+    
+    from_front_id UUID REFERENCES business_fronts(id) ON DELETE SET NULL,
+    to_front_id UUID REFERENCES business_fronts(id) ON DELETE SET NULL,
+    quantity NUMERIC(15, 3) NOT NULL CHECK (quantity > 0),
+    
+    notes TEXT DEFAULT NULL,
+    transferred_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    transferred_by_staff_id UUID REFERENCES pos_staff_accounts(id) ON DELETE SET NULL,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE pos_stock_histories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     pos_stock_id UUID NOT NULL REFERENCES pos_stocks(id) ON DELETE CASCADE,
     business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     business_front_id UUID REFERENCES business_fronts(id) ON DELETE SET NULL,
     
-    movement_type VARCHAR(32) NOT NULL,                -- 'restock_in', 'supplier_order_in', 'sale_deduction', 'spoilage_out', 'shelf_life_expired_out', 'adjustment'
-    quantity_change NUMERIC(15, 3) NOT NULL,           -- Positif (+) untuk masuk, Negatif (-) untuk keluar
-    balance_before NUMERIC(15, 3) NOT NULL,
-    balance_after NUMERIC(15, 3) NOT NULL,
-    unit_cost_snapshot NUMERIC(15, 4) DEFAULT NULL,    -- Harga beli per unit saat restock
+    movement_type VARCHAR(32) NOT NULL,
+    quantity_change NUMERIC(15, 3) NOT NULL,
+    quantity_before NUMERIC(15, 3) NOT NULL,
+    quantity_after NUMERIC(15, 3) NOT NULL,
+    unit_cost_snapshot NUMERIC(15, 4) DEFAULT NULL,
     
-    -- Detail Batch & Batas Umur Simpan
-    batch_code VARCHAR(64) DEFAULT NULL,               -- Opsional: Kode batch / lot produksi
-    shelf_life_end_date DATE DEFAULT NULL,             -- Tanggal akhir shelf life untuk batch ini
+    batch_code VARCHAR(64) DEFAULT NULL,
+    shelf_life_end_date DATE DEFAULT NULL,
     
-    reference_type VARCHAR(32) DEFAULT NULL,           -- 'pos_transaction', 'supplier_order', 'manual'
-    reference_id UUID DEFAULT NULL,                    -- ID dari pos_transactions atau supplier_orders
+    reference_type VARCHAR(32) DEFAULT NULL,
+    reference_id UUID DEFAULT NULL,
     notes TEXT DEFAULT NULL,
     created_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
     
@@ -479,23 +564,29 @@ CREATE INDEX idx_pos_stock_histories_stock_id ON pos_stock_histories(pos_stock_i
 CREATE INDEX idx_pos_stock_histories_business_created ON pos_stock_histories(business_id, created_at DESC);
 CREATE INDEX idx_pos_stock_histories_shelf_life ON pos_stock_histories(business_id, shelf_life_end_date) WHERE shelf_life_end_date IS NOT NULL;
 
--- 3. POS ITEMS: Produk Jual / Menu / Jasa (Apa yang dijual ke pembeli)
 CREATE TABLE pos_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
     category_id UUID REFERENCES pos_categories(id) ON DELETE SET NULL,
     
-    name VARCHAR(255) NOT NULL,                        -- e.g. "Nasi Goreng Spesial", "Kaos Hitam XL", "Potong Rambut"
+    name VARCHAR(255) NOT NULL,
     sku VARCHAR(64),
-    item_type VARCHAR(32) NOT NULL DEFAULT 'product',  -- 'product' (barang/menu fisik) atau 'service' (jasa tanpa stok)
+    item_type VARCHAR(32) NOT NULL DEFAULT 'product',
     
     price NUMERIC(15, 2) NOT NULL,
     discount_price NUMERIC(15, 2) DEFAULT NULL,
-    cost_price NUMERIC(15, 2) DEFAULT 0.00,            -- Manual atau auto-sum dari pos_item_stocks
+    cost_price NUMERIC(15, 2) DEFAULT 0.00,
     
-    track_stock BOOLEAN DEFAULT TRUE,                  -- FALSE untuk jasa atau item tanpa pelacakan stok
-    is_favorite BOOLEAN DEFAULT FALSE,                 -- Pin shortcut manual kasir
-    is_bestseller BOOLEAN DEFAULT FALSE,               -- Auto-label berbasis performa penjualan
+    -- Profit Range Guardrail & Discount
+    profit_range_mode VARCHAR(16) NOT NULL DEFAULT 'percent', -- 'percent' atau 'flat'
+    min_profit_value NUMERIC(15, 2) DEFAULT NULL,
+    max_profit_value NUMERIC(15, 2) DEFAULT NULL,
+    discount_type VARCHAR(16) DEFAULT NULL,                   -- 'percent' atau 'flat'
+    discount_value NUMERIC(15, 2) DEFAULT NULL,
+    
+    track_stock BOOLEAN DEFAULT TRUE,
+    is_favorite BOOLEAN DEFAULT FALSE,
+    is_bestseller BOOLEAN DEFAULT FALSE,
     
     image_url TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -505,21 +596,17 @@ CREATE TABLE pos_items (
 
 CREATE INDEX idx_pos_items_business_id ON pos_items(business_id);
 
--- 4. POS ITEM STOCKS (BOM / Resep): 1 Item Jual bisa menggunakan N jenis Stok Bahan/Barang
 CREATE TABLE pos_item_stocks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     pos_item_id UUID NOT NULL REFERENCES pos_items(id) ON DELETE CASCADE,
     pos_stock_id UUID NOT NULL REFERENCES pos_stocks(id) ON DELETE RESTRICT,
-    
-    quantity_required NUMERIC(15, 3) NOT NULL DEFAULT 1, -- e.g. 200 (gram beras), 1 (pcs kaos), 2 (pcs telur)
-    
+    quantity_required NUMERIC(15, 3) NOT NULL DEFAULT 1,
     UNIQUE(pos_item_id, pos_stock_id)
 );
 
 CREATE INDEX idx_pos_item_stocks_item_id ON pos_item_stocks(pos_item_id);
 CREATE INDEX idx_pos_item_stocks_stock_id ON pos_item_stocks(pos_stock_id);
 
--- 5. POS TRANSACTIONS: Header Transaksi Penjualan Kasir per Front
 CREATE TABLE pos_transactions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     business_id UUID NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
@@ -530,8 +617,8 @@ CREATE TABLE pos_transactions (
     subtotal_amount NUMERIC(15, 2) NOT NULL,
     discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     total_amount NUMERIC(15, 2) NOT NULL,
-    payment_method VARCHAR(32) NOT NULL,               -- 'cash', 'qris', 'transfer', 'debit', 'e_wallet'
-    status VARCHAR(32) NOT NULL DEFAULT 'completed',   -- 'completed', 'voided', 'refunded'
+    payment_method VARCHAR(32) NOT NULL,
+    status VARCHAR(32) NOT NULL DEFAULT 'completed',
     notes TEXT DEFAULT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -542,17 +629,16 @@ CREATE INDEX idx_pos_transactions_business_id ON pos_transactions(business_id);
 CREATE INDEX idx_pos_transactions_front_id ON pos_transactions(business_front_id);
 CREATE INDEX idx_pos_transactions_created_at ON pos_transactions(created_at DESC);
 
--- 6. POS TRANSACTION ITEMS: Detail Baris Item per Transaksi (Relational + Snapshot Harga/HPP)
 CREATE TABLE pos_transaction_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     pos_transaction_id UUID NOT NULL REFERENCES pos_transactions(id) ON DELETE CASCADE,
-    pos_item_id UUID REFERENCES pos_items(id) ON DELETE SET NULL, -- NULL jika item dihapus di kemudian hari
+    pos_item_id UUID REFERENCES pos_items(id) ON DELETE SET NULL,
     
-    item_name_snapshot VARCHAR(255) NOT NULL,          -- Nama produk saat dibeli
+    item_name_snapshot VARCHAR(255) NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
-    unit_price NUMERIC(15, 2) NOT NULL,                -- Harga satuan final (setelah diskon item jika ada)
-    unit_cost_snapshot NUMERIC(15, 2) NOT NULL DEFAULT 0.00, -- HPP satuan saat transaksi untuk laporan laba kotor
-    subtotal NUMERIC(15, 2) NOT NULL,                  -- quantity * unit_price
+    unit_price NUMERIC(15, 2) NOT NULL,
+    unit_cost_snapshot NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    subtotal NUMERIC(15, 2) NOT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -561,24 +647,33 @@ CREATE INDEX idx_pos_transaction_items_tx_id ON pos_transaction_items(pos_transa
 CREATE INDEX idx_pos_transaction_items_item_id ON pos_transaction_items(pos_item_id);
 
 -- =============================================================================
--- 7. SUPPLIER B2B MARKETPLACE & CATALOG STOCK LEDGER
+-- 8. SUPPLIER B2B MARKETPLACE, LOYALTY RULES & STOCK LEDGER
 -- =============================================================================
+
 CREATE TABLE supplier_catalogs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     supplier_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    target_business_type_ids JSONB DEFAULT '[]'::jsonb, 
+    target_business_type_ids JSONB DEFAULT '[]'::jsonb,
     
     name VARCHAR(255) NOT NULL,
     description TEXT,
     unit_type VARCHAR(32) NOT NULL,
     price_per_unit NUMERIC(15, 2) NOT NULL,
+    cost_price NUMERIC(15, 2) DEFAULT 0.00,
     moq INT DEFAULT 1,
     tiered_pricing JSONB,
     
-    stock_quantity INT NOT NULL DEFAULT 0,             -- Stok tersedia di gudang Supplier
+    -- Profit Range Guardrail & Discount
+    profit_range_mode VARCHAR(16) NOT NULL DEFAULT 'percent', -- 'percent' atau 'flat'
+    min_profit_value NUMERIC(15, 2) DEFAULT NULL,
+    max_profit_value NUMERIC(15, 2) DEFAULT NULL,
+    discount_type VARCHAR(16) DEFAULT NULL,                   -- 'percent' atau 'flat'
+    discount_value NUMERIC(15, 2) DEFAULT NULL,
+    
+    stock_quantity INT NOT NULL DEFAULT 0,
     has_shelf_life BOOLEAN NOT NULL DEFAULT FALSE,
-    shelf_life_days INT DEFAULT NULL,                  -- Informasi estimasi umur simpan barang (dalam hari) untuk calon pembeli B2B
-    nearest_shelf_life_end_date DATE DEFAULT NULL,     -- Batas shelf life batch terdekat di gudang Supplier
+    shelf_life_days INT DEFAULT NULL,
+    nearest_shelf_life_end_date DATE DEFAULT NULL,
     
     is_available BOOLEAN DEFAULT TRUE,
     image_url TEXT,
@@ -591,21 +686,66 @@ CREATE TABLE supplier_catalogs (
 
 CREATE INDEX idx_supplier_catalogs_supplier_user_id ON supplier_catalogs(supplier_user_id);
 
--- Riwayat Mutasi Stok Katalog Supplier
+-- Khusus aturan otomatis untuk buyer NON-REGULAR
+CREATE TABLE supplier_loyalty_rules (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    supplier_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    supplier_catalog_id UUID REFERENCES supplier_catalogs(id) ON DELETE CASCADE, -- NULL = seluruh katalog
+    
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    
+    min_order_count INT DEFAULT NULL,
+    min_total_quantity INT DEFAULT NULL,
+    min_total_spend NUMERIC(15, 2) DEFAULT NULL,
+    min_profit_contribution NUMERIC(15, 2) DEFAULT NULL,
+    
+    discount_type VARCHAR(16) NOT NULL DEFAULT 'percent', -- 'percent' atau 'flat'
+    discount_value NUMERIC(15, 2) NOT NULL,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_supplier_loyalty_rules_supplier ON supplier_loyalty_rules(supplier_user_id, is_active);
+
+-- Daftar Regular Buyer + Diskon Personal (bisa set per orang atau bulk via checkbox)
+CREATE TABLE supplier_regulars (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    venture_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
+    supplier_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    
+    -- Diskon Personal untuk Regular Buyer ini
+    has_discount BOOLEAN NOT NULL DEFAULT FALSE,
+    discount_type VARCHAR(16) DEFAULT NULL,                  -- 'percent' atau 'flat'
+    discount_value NUMERIC(15, 2) DEFAULT NULL,
+    discount_valid_for_orders INT DEFAULT NULL,              -- Kuota berapa kali pembelian (NULL = tanpa batas order)
+    discount_used_orders INT NOT NULL DEFAULT 0,             -- Counter pemakaian diskon
+    discount_valid_until TIMESTAMP WITH TIME ZONE DEFAULT NULL, -- Batas waktu berlaku (NULL = tanpa batas waktu)
+    discount_notes TEXT DEFAULT NULL,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(venture_user_id, supplier_user_id)
+);
+
+CREATE INDEX idx_supplier_regulars_venture_user_id ON supplier_regulars(venture_user_id);
+CREATE INDEX idx_supplier_regulars_supplier_user_id ON supplier_regulars(supplier_user_id);
+
 CREATE TABLE supplier_stock_histories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     supplier_catalog_id UUID NOT NULL REFERENCES supplier_catalogs(id) ON DELETE CASCADE,
     supplier_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     
-    movement_type VARCHAR(32) NOT NULL,                -- 'restock_in', 'b2b_order_out', 'order_cancelled_in', 'spoilage_out', 'shelf_life_expired_out', 'adjustment'
+    movement_type VARCHAR(32) NOT NULL,
     quantity_change INT NOT NULL,
-    balance_before INT NOT NULL,
-    balance_after INT NOT NULL,
+    quantity_before INT NOT NULL,
+    quantity_after INT NOT NULL,
     
     batch_code VARCHAR(64) DEFAULT NULL,
     shelf_life_end_date DATE DEFAULT NULL,
     
-    reference_order_id UUID DEFAULT NULL,              -- ID dari supplier_orders jika mutasi berasal dari transaksi B2B
+    reference_order_id UUID DEFAULT NULL,
     notes TEXT DEFAULT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -620,22 +760,19 @@ CREATE TABLE supplier_orders (
     business_id UUID NOT NULL REFERENCES businesses(id),
     supplier_user_id UUID NOT NULL REFERENCES users(id),
     
-    order_number VARCHAR(64) UNIQUE NOT NULL,            -- e.g. "SUP-202609-0012"
+    order_number VARCHAR(64) UNIQUE NOT NULL,
+    subtotal_amount NUMERIC(15, 2) NOT NULL,
+    shipping_fee NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    total_amount NUMERIC(15, 2) NOT NULL,
     
-    -- Rincian Biaya
-    subtotal_amount NUMERIC(15, 2) NOT NULL,             -- Total harga barang
-    shipping_fee NUMERIC(15, 2) NOT NULL DEFAULT 0.00,   -- Biaya ongkir
-    total_amount NUMERIC(15, 2) NOT NULL,                -- subtotal + shipping_fee
+    shipping_provider VARCHAR(64),
+    courier_company VARCHAR(32),
+    courier_type VARCHAR(32),
+    tracking_number VARCHAR(128),
+    shipping_status VARCHAR(32) DEFAULT 'pending',
     
-    -- Informasi Kurir & Pengiriman
-    shipping_provider VARCHAR(64),                        -- e.g. "biteship", "lalamove", "manual"
-    courier_company VARCHAR(32),                          -- e.g. "gosend", "lalamove", "jne"
-    courier_type VARCHAR(32),                             -- e.g. "instant", "same_day", "cargo"
-    tracking_number VARCHAR(128),                         -- Nomor resi / Waybill ID
-    shipping_status VARCHAR(32) DEFAULT 'pending',        -- 'pending', 'allocated', 'picking_up', 'in_transit', 'delivered'
-    
-    status VARCHAR(32) DEFAULT 'pending',                 -- 'pending', 'paid', 'processing', 'shipped', 'completed', 'cancelled'
-    digital_delivery_note_url TEXT,                       -- Surat Jalan Digital
+    status VARCHAR(32) DEFAULT 'pending',
+    digital_delivery_note_url TEXT,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -646,7 +783,6 @@ CREATE INDEX idx_supplier_orders_venture_user_id ON supplier_orders(venture_user
 CREATE INDEX idx_supplier_orders_supplier_user_id ON supplier_orders(supplier_user_id);
 CREATE INDEX idx_supplier_orders_tracking ON supplier_orders(tracking_number);
 
--- Detail Baris Pesanan B2B Supplier
 CREATE TABLE supplier_order_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     supplier_order_id UUID NOT NULL REFERENCES supplier_orders(id) ON DELETE CASCADE,
@@ -655,7 +791,7 @@ CREATE TABLE supplier_order_items (
     item_name_snapshot VARCHAR(255) NOT NULL,
     unit_type_snapshot VARCHAR(32) NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
-    unit_price NUMERIC(15, 2) NOT NULL,                -- Harga per unit sesuai tier saat order
+    unit_price NUMERIC(15, 2) NOT NULL,
     subtotal NUMERIC(15, 2) NOT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -665,7 +801,7 @@ CREATE INDEX idx_supplier_order_items_order_id ON supplier_order_items(supplier_
 CREATE INDEX idx_supplier_order_items_catalog_id ON supplier_order_items(supplier_catalog_id);
 
 -- =============================================================================
--- 8. NOTIFICATIONS & CMS
+-- 9. NOTIFICATIONS, CMS & PAYMENT TRANSACTIONS
 -- =============================================================================
 
 CREATE TABLE notifications (
@@ -675,12 +811,12 @@ CREATE TABLE notifications (
     title VARCHAR(255) NOT NULL,
     message TEXT NOT NULL,
     
-    category VARCHAR(32) NOT NULL DEFAULT 'operational', -- 'finance', 'operational', 'system'
-    type VARCHAR(64) NOT NULL,                           -- e.g. 'finance_subscription_paid', 'sys_subscription_expiring'
-    target_role VARCHAR(32) NOT NULL DEFAULT 'all',      -- 'venture', 'owner', 'supplier', 'all'
+    category VARCHAR(32) NOT NULL DEFAULT 'operational',
+    type VARCHAR(64) NOT NULL,
+    target_role VARCHAR(32) NOT NULL DEFAULT 'all',
     
     action_url TEXT,
-    metadata JSONB DEFAULT '{}'::jsonb,                  -- Snapshot payload (amount, plan_type, expiry_date, etc)
+    metadata JSONB DEFAULT '{}'::jsonb,
     
     is_read BOOLEAN DEFAULT FALSE,
     read_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
@@ -727,52 +863,23 @@ CREATE TABLE cms_legal_documents (
     UNIQUE(doc_type, lang)
 );
 
--- =============================================================================
--- 9. GENERATED REPORTS & PAYMENT TRANSACTIONS
--- =============================================================================
-
-CREATE TABLE generated_reports (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    
-    role_type VARCHAR(32) NOT NULL,             -- 'venture', 'owner', 'supplier'
-    report_type VARCHAR(64) NOT NULL,           -- 'multi_timeline_forecast', 'vacancy_loss_analysis', 'opportunity_gap_analysis'
-    
-    business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
-    stall_id UUID REFERENCES stalls(id) ON DELETE SET NULL,
-    
-    title VARCHAR(255) NOT NULL,                -- e.g. "Forecast Q3 2026 - Coffee Shop A"
-    
-    input_snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
-    result_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
-    
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX idx_generated_reports_user_role ON generated_reports(user_id, role_type);
-CREATE INDEX idx_generated_reports_created_at ON generated_reports(created_at DESC);
-
 CREATE TABLE payment_transactions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    payer_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    payee_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
     
-    -- Pihak Utama
-    payer_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,     -- Pembayar (Tenant / Venture / Buyer)
-    payee_user_id UUID REFERENCES users(id) ON DELETE SET NULL,             -- Penerima (Owner / Supplier / NULL jika bayar ke Lapakita)
-    
-    -- Relasi Entitas Spesifik (Nullable tergantung jenis transaksi)
     lease_contract_id UUID REFERENCES lease_contracts(id) ON DELETE SET NULL,
     supplier_order_id UUID REFERENCES supplier_orders(id) ON DELETE SET NULL,
     
-    -- Identifikasi Transaksi Gateway
-    order_id VARCHAR(64) UNIQUE NOT NULL,                                   -- e.g. "LAPAKITA-RENT-9921" / "LAPAKITA-SUP-1102"
-    transaction_category VARCHAR(32) NOT NULL,                              -- 'lease_rent', 'security_deposit', 'b2b_supplier_order', 'platform_subscription', 'payout'
+    order_id VARCHAR(64) UNIQUE NOT NULL,
+    transaction_category VARCHAR(32) NOT NULL, -- 'lease_rent', 'security_deposit', 'b2b_supplier_order', 'platform_subscription', 'payout'
     
     gross_amount NUMERIC(15, 2) NOT NULL,
-    admin_fee_amount NUMERIC(15, 2) DEFAULT 0.00,                           -- Biaya penanganan platform/gateway
-    net_amount NUMERIC(15, 2) NOT NULL,                                     -- Nominal bersih
+    admin_fee_amount NUMERIC(15, 2) DEFAULT 0.00,
+    net_amount NUMERIC(15, 2) NOT NULL,
     
-    payment_channel VARCHAR(32),                                           -- 'bank_transfer', 'qris', 'gopay', 'credit_card'
-    payment_status VARCHAR(32) NOT NULL DEFAULT 'pending',                  -- 'pending', 'settlement', 'expire', 'cancel', 'failed'
+    payment_channel VARCHAR(32),
+    payment_status VARCHAR(32) NOT NULL DEFAULT 'pending',
     
     snap_token TEXT,
     snap_redirect_url TEXT,
@@ -786,3 +893,11 @@ CREATE INDEX idx_payment_transactions_payer ON payment_transactions(payer_user_i
 CREATE INDEX idx_payment_transactions_payee ON payment_transactions(payee_user_id);
 CREATE INDEX idx_payment_transactions_order ON payment_transactions(order_id);
 CREATE INDEX idx_payment_transactions_category ON payment_transactions(transaction_category);
+
+-- Kolom normalized_name di pos_stocks (tambahkan di definisi CREATE TABLE pos_stocks)
+-- normalized_name VARCHAR(255) NOT NULL DEFAULT '',
+CREATE INDEX idx_pos_stocks_norm_trgm ON pos_stocks USING gin (normalized_name gin_trgm_ops);
+
+-- Kolom normalized_name di supplier_catalogs (tambahkan di definisi CREATE TABLE supplier_catalogs)
+-- normalized_name VARCHAR(255) NOT NULL DEFAULT '',
+CREATE INDEX idx_supplier_catalogs_norm_trgm ON supplier_catalogs USING gin (normalized_name gin_trgm_ops);

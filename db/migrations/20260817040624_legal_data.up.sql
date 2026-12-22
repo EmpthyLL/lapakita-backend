@@ -7,7 +7,7 @@ TRUNCATE TABLE cms_legal_documents;
 -- =============================================================================
 
 INSERT INTO cms_legal_documents (id, doc_type, lang, title, description, sections_json)
-VALUES 
+VALUES
 (
     gen_random_uuid(),
     'terms',
@@ -21,7 +21,7 @@ VALUES
         "title": "Introduction & Platform Nature",
         "subsections": [
           {
-            "body": "Lapakita is an online venue and operating platform connecting Ventures (business operators), Stall Owners, and B2B Suppliers. Lapakita is not a real estate broker, property manager, cleaner, law enforcement agent, or direct seller of physical products. Lapakita provides digital infrastructure, lease contract tools, escrow payment facilitation, and business intelligence analytics."
+            "body": "Lapakita is an online venue and operating platform connecting Ventures (business operators), Stall Owners, and B2B Suppliers. Lapakita is not a real estate broker, property manager, cleaner, law enforcement agent, or direct seller of physical products. Lapakita provides digital infrastructure, lease contract tools, escrow payment facilitation, POS operations, spend-only fund allocations, and smart operational alerts."
           }
         ]
       },
@@ -31,7 +31,7 @@ VALUES
         "title": "User Roles & Multi-Persona Profiles",
         "subsections": [
           {
-            "body": "A user registers a primary account verified by email and phone number. A single account may operate across three roles (Venture, Stall Owner, Supplier) with customizable role-specific display names and avatars. Users remain responsible for all activities under their credentials."
+            "body": "A user registers a primary account verified by email and phone number. A single account may operate across three roles (Venture, Stall Owner, Supplier) with customizable role-specific display names and avatars. Within Venture operations, users may also assign staff accounts—including cashiers, front-specific stockers, and whole-business allocators—and remain responsible for all activities under their credentials."
           }
         ]
       },
@@ -103,7 +103,7 @@ VALUES
           },
           {
             "title": "Damage Claim & Appeal Process",
-            "body": "Upon tenant exit, the Owner may submit a damage claim with itemized costs and timestamped photo evidence. The Tenant has a designated window to Accept or Appeal the claim. If Accepted, funds are disbursed to the Owner's payout bank account, and the remainder is returned to the Tenant's registered bank account. If Appealed, Lapakita Platform Support acts as a neutral administrative reviewer to inspect initial vs. final photo records and make a final binding deposit adjustment."
+            "body": "Upon tenant exit, the Owner may submit a damage claim with itemized costs and timestamped photo evidence. The Tenant has a designated window to Accept or Appeal the claim. If Accepted, funds are disbursed to the Owner's registered payment method, and the remainder is returned to the Tenant's registered payment method. If Appealed, Lapakita Platform Support acts as a neutral administrative reviewer to inspect initial vs. final photo records and make a final binding deposit adjustment."
           },
           {
             "title": "Deposit Limits & Major Property Damage",
@@ -187,7 +187,7 @@ VALUES
         "subsections": [
           {
             "title": "Peer-to-Peer Transactions",
-            "body": "The B2B Supplier Marketplace connects Ventures directly with Suppliers."
+            "body": "The B2B Supplier Marketplace connects Ventures directly with Suppliers. Suppliers are responsible for keeping stock quantities, shelf-life dates, MOQ tiers, and custom loyalty or regular-buyer discount rules accurate."
           },
           {
             "title": "Dispute Handling",
@@ -196,33 +196,36 @@ VALUES
         ]
       },
       {
-        "id": "payouts",
+        "id": "payment-methods",
         "number": "11",
-        "title": "Payouts & Bank Account Requirements",
+        "title": "Payment Methods & Disbursement Requirements",
         "subsections": [
           {
-            "body": "Owners and Suppliers must register a valid bank account for automated payout disbursements. Users must register a valid bank account to receive potential security deposit refunds."
+            "body": "Owners and Suppliers must register a valid bank account or e-wallet under Payment Methods for automated disbursements. Users must also register a valid payment method to receive potential security deposit refunds."
           }
         ]
       },
       {
-        "id": "analytics-reports",
+        "id": "subscriptions-and-alerts",
         "number": "12",
-        "title": "Generated Reports & Data Analysis History",
+        "title": "Prepaid Active Passes, Upgrades & Smart Alerts",
         "subsections": [
           {
-            "title": "Report Generation & Execution",
-            "body": "Subscribed users (Premium or Active Tier) may execute automated data analysis reports, including Venture Multi-Timeline Business Forecasts, Owner Vacancy Loss Analyses, and Supplier Market Opportunity Gap Analyses."
+            "title": "Prepaid Active Pass Model",
+            "body": "Lapakita offers optional prepaid Single-Role and All-Access Ecosystem Bundle passes with no forced auto-debits. Core operations—including POS, unlimited staff accounts, multiple fronts, stall listings, preset rent ranges, and supplier catalogs—remain free with no artificial limits. Paid passes unlock smart alerts, profit range guardrails, stock/shelf-life recommendations, tenant approval analysis, buyer breakdowns, and on-demand summaries."
           },
           {
-            "title": "Historical Data Archive Rights",
-            "body": "All generated reports are compiled into structured JSON payloads and saved permanently in the user's Report History archive. Users retain full rights to view, export, and download previously generated reports at any time, even if their subscription plan reverts to the Free tier. Regenerating new analysis reports requires an active subscription."
+            "title": "No Double-Charging & Bundle Upgrade Deduction",
+            "body": "Users cannot re-purchase a Single-Role pass that is already active. If a user with an active Single-Role pass upgrades to the All-Access Ecosystem Bundle, the value of the active role is automatically subtracted from the bundle price—whether on a monthly or annual pass."
+          },
+          {
+            "title": "Pass Expiration",
+            "body": "When a pass expires, the account reverts to the Free tier. No POS records, staff accounts, fund allocations, stall listings, catalog items, or historical contract data are deleted or locked."
           }
         ]
       }
     ]$json$::jsonb
 ),
--- Terms & Conditions - Indonesian (id)
 (
     gen_random_uuid(),
     'terms',
@@ -236,7 +239,7 @@ VALUES
         "title": "Pengenalan & Sifat Platform",
         "subsections": [
           {
-            "body": "Lapakita adalah platform operasional dan tempat daring yang menghubungkan Venture (pelaku usaha), Pemilik Lapak, dan Supplier B2B. Lapakita bukan perantara real estat, pengelola properti, petugas kebersihan, aparat penegak hukum, atau penjual langsung produk fisik. Lapakita menyediakan infrastruktur digital, alat kontrak sewa, fasilitasi pembayaran escrow, dan analitik kecerdasan bisnis."
+            "body": "Lapakita adalah platform operasional dan tempat daring yang menghubungkan Venture (pelaku usaha), Pemilik Lapak, dan Supplier B2B. Lapakita bukan perantara real estat, pengelola properti, petugas kebersihan, aparat penegak hukum, atau penjual langsung produk fisik. Lapakita menyediakan infrastruktur digital, alat kontrak sewa, fasilitasi pembayaran escrow, operasional POS, alokasi dana spend-only, dan peringatan operasional cerdas."
           }
         ]
       },
@@ -246,7 +249,7 @@ VALUES
         "title": "Peran Pengguna & Profil Multi-Persona",
         "subsections": [
           {
-            "body": "Pengguna mendaftarkan satu akun utama yang diverifikasi melalui email dan nomor telepon. Satu akun dapat beroperasi di tiga peran (Venture, Pemilik Lapak, Supplier) dengan nama tampilan dan avatar yang dapat disesuaikan per peran. Pengguna tetap bertanggung jawab penuh atas seluruh aktivitas di bawah kredensial mereka."
+            "body": "Pengguna mendaftarkan satu akun utama yang diverifikasi melalui email dan nomor telepon. Satu akun dapat beroperasi di tiga peran (Venture, Pemilik Lapak, Supplier) dengan nama tampilan dan avatar yang dapat disesuaikan per peran. Dalam operasional Venture, pengguna juga dapat menambahkan akun staf—seperti kasir, stocker per front, dan allocator lintas seluruh bisnis—dan tetap bertanggung jawab penuh atas seluruh aktivitas di bawah kredensial mereka."
           }
         ]
       },
@@ -318,7 +321,7 @@ VALUES
           },
           {
             "title": "Klaim Kerusakan & Proses Banding",
-            "body": "Saat Penyewa keluar, Pemilik dapat mengajukan klaim kerusakan beserta rincian biaya dan bukti foto berstempel waktu. Penyewa memiliki tenggat waktu untuk Menerima atau Mengajukan Banding. Jika Diterima, dana dicairkan ke rekening Pemilik dan sisanya dikembalikan ke Penyewa. Jika Dibanding, Dukungan Platform Lapakita bertindak sebagai peninjau netral untuk memeriksa bukti foto awal vs akhir dan menetapkan penyesuaian deposit final yang mengikat."
+            "body": "Saat Penyewa keluar, Pemilik dapat mengajukan klaim kerusakan beserta rincian biaya dan bukti foto berstempel waktu. Penyewa memiliki tenggat waktu untuk Menerima atau Mengajukan Banding. Jika Diterima, dana dicairkan ke metode pembayaran Pemilik dan sisanya dikembalikan ke metode pembayaran Penyewa. Jika Dibanding, Dukungan Platform Lapakita bertindak sebagai peninjau netral untuk memeriksa bukti foto awal vs akhir dan menetapkan penyesuaian deposit final yang mengikat."
           },
           {
             "title": "Batas Deposit & Kerusakan Properti Mayor",
@@ -402,7 +405,7 @@ VALUES
         "subsections": [
           {
             "title": "Transaksi Peer-to-Peer",
-            "body": "Marketplace Supplier B2B menghubungkan Venture secara langsung dengan Supplier."
+            "body": "Marketplace Supplier B2B menghubungkan Venture secara langsung dengan Supplier. Supplier bertanggung jawab menjaga keakuratan jumlah stok, tanggal umur simpan (shelf life), tingkatan MOQ, serta aturan diskon loyalitas atau pembeli tetap."
           },
           {
             "title": "Penanganan Sengketa",
@@ -411,42 +414,45 @@ VALUES
         ]
       },
       {
-        "id": "payouts",
+        "id": "payment-methods",
         "number": "11",
-        "title": "Pencairan Dana & Persyaratan Rekening Bank",
+        "title": "Metode Pembayaran & Persyaratan Pencairan Dana",
         "subsections": [
           {
-            "body": "Pemilik dan Supplier wajib mendaftarkan rekening bank yang valid untuk pencairan dana otomatis. Pengguna wajib mendaftarkan rekening bank yang valid untuk menerima potensi pengembalian deposit."
+            "body": "Pemilik dan Supplier wajib mendaftarkan rekening bank atau e-wallet yang valid pada menu Metode Pembayaran untuk pencairan dana otomatis. Pengguna juga wajib mendaftarkan metode pembayaran yang valid untuk menerima potensi pengembalian deposit."
           }
         ]
       },
       {
-        "id": "analytics-reports",
+        "id": "subscriptions-and-alerts",
         "number": "12",
-        "title": "Laporan Tergenerasi & Riwayat Analisis Data",
+        "title": "Active Pass Prabayar, Upgrade & Peringatan Cerdas",
         "subsections": [
           {
-            "title": "Generasi & Eksekusi Laporan",
-            "body": "Pengguna berlangganan (Tier Premium atau Aktif) dapat menjalankan laporan analisis data otomatis, termasuk Proyeksi Bisnis Multi-Timeline Venture, Analisis Kerugian Kekosongan Pemilik, dan Analisis Celah Peluang Pasar Supplier."
+            "title": "Model Active Pass Prabayar",
+            "body": "Lapakita menawarkan pass opsional prabayar Single-Role dan All-Access Ecosystem Bundle tanpa auto-debit paksa. Operasional inti—termasuk POS, akun staf tanpa batas, banyak front, listing lapak, preset rentang harga sewa, dan katalog supplier—tetap gratis tanpa batasan buatan. Pass berbayar membuka peringatan cerdas, pagar batas profit, rekomendasi stok/umur simpan, analisis persetujuan penyewa, rincian pembeli, dan ringkasan bisnis on-demand."
           },
           {
-            "title": "Hak Arsip Riwayat Data",
-            "body": "Seluruh laporan yang dibuat dikompilasi menjadi payload JSON terstruktur dan disimpan permanen di arsip Riwayat Laporan pengguna. Pengguna memiliki hak penuh untuk melihat, mengekspor, dan mengunduh laporan yang telah dibuat kapan saja, bahkan jika paket langganan kembali ke tier Gratis. Membuat laporan analisis baru membutuhkan langganan aktif."
+            "title": "Tanpa Tagihan Ganda & Potongan Harga Upgrade Bundle",
+            "body": "Pengguna tidak dapat membeli ulang pass Single-Role yang masih aktif. Jika pengguna dengan pass Single-Role aktif melakukan upgrade ke All-Access Ecosystem Bundle, nilai dari role yang sudah aktif akan dikurangi secara otomatis dari harga bundle—baik untuk pass bulanan maupun tahunan."
+          },
+          {
+            "title": "Berakhirnya Masa Aktif Pass",
+            "body": "Saat masa aktif pass berakhir, akun akan kembali ke tier Gratis. Tidak ada data POS, akun staf, alokasi dana, listing lapak, item katalog, maupun riwayat kontrak yang dihapus atau dikunci."
           }
         ]
       }
     ]$json$::jsonb
 )
-ON CONFLICT (doc_type, lang) DO UPDATE 
+ON CONFLICT (doc_type, lang) DO UPDATE
 SET title = EXCLUDED.title, description = EXCLUDED.description, sections_json = EXCLUDED.sections_json, updated_at = CURRENT_TIMESTAMP;
-
 
 -- =============================================================================
 -- 2. PRIVACY POLICY (EN & ID)
 -- =============================================================================
 
 INSERT INTO cms_legal_documents (id, doc_type, lang, title, description, sections_json)
-VALUES 
+VALUES
 (
     gen_random_uuid(),
     'privacy',
@@ -468,12 +474,12 @@ VALUES
             "body": "ID card (KTP) photo, Passport photo, document numbers, and official business document photos collected prior to lease signing, stall publishing, or supplier activation."
           },
           {
-            "title": "Financial & Payout Data",
-            "body": "Bank account holder name, bank code, and account number for automated payment routing and escrow payouts."
+            "title": "Payment & Disbursement Data",
+            "body": "Bank account or e-wallet holder name, provider code, and account number stored under Payment Methods for automated payment routing and escrow refunds/disbursements."
           },
           {
-            "title": "Operational & Generated Analysis Data",
-            "body": "POS sales entries, stock levels, item prices, rental payment history, chat messages, uploaded property media, and saved historical analysis report payloads."
+            "title": "Operational & Allocation Data",
+            "body": "POS sales entries, stock levels, shelf-life batch dates, stock transfers, spend-only fund allocations, item prices, profit range thresholds, rental payment history, chat messages, and uploaded property media."
           }
         ]
       },
@@ -483,13 +489,13 @@ VALUES
         "title": "How We Use Your Data",
         "subsections": [
           {
-            "body": "To facilitate digital lease contracts, short-term bazaar booth bookings, billing, and automated payout transfers."
+            "body": "To facilitate digital lease contracts, short-term bazaar booth bookings, billing, and automated transfers."
           },
           {
-            "body": "To display B2B supplier catalogs to relevant venture business categories."
+            "body": "To display B2B supplier catalogs to relevant venture business categories and power privacy-safe aggregated stock opportunity insights."
           },
           {
-            "body": "To compile historical business forecast analysis and store structured report history accessible via user dashboards."
+            "body": "To generate on-demand business summaries, smart operational alerts, and shelf-life or pricing guardrails strictly for your own account."
           },
           {
             "body": "To allow peer-to-peer identity inspection between Tenants and Owners during digital contract execution or deposit appeals."
@@ -507,7 +513,7 @@ VALUES
           },
           {
             "title": "Privacy of Revenue Data",
-            "body": "Individual venture revenue figures and POS ledgers are strictly private to the user's business account. Stall Owners cannot view a tenant's exact gross revenue or profit margins."
+            "body": "Individual venture revenue figures and POS ledgers are strictly private to the user's business account. Stall Owners cannot view a tenant's exact gross revenue or profit margins, and Suppliers cannot view individual identities of non-regular buyers."
           },
           {
             "title": "Secure Infrastructure",
@@ -548,12 +554,12 @@ VALUES
             "body": "Foto KTP, foto Paspor, nomor identitas resmi, dan foto dokumen bisnis yang diunggah sebelum penandatanganan sewa, publikasi lapak, atau aktivasi supplier."
           },
           {
-            "title": "Data Keuangan & Pencairan",
-            "body": "Nama pemilik rekening bank, kode bank, dan nomor rekening untuk perutean pembayaran otomatis dan pencairan escrow."
+            "title": "Data Pembayaran & Pencairan",
+            "body": "Nama pemilik rekening bank atau e-wallet, kode penyedia, dan nomor rekening yang disimpan pada Metode Pembayaran untuk perutean pembayaran otomatis dan pengembalian/pencairan escrow."
           },
           {
-            "title": "Data Operasional & Hasil Analisis",
-            "body": "Entri penjualan POS, tingkat stok, harga barang, riwayat pembayaran sewa, pesan chat, media properti yang diunggah, dan simpanan payload laporan analisis historis."
+            "title": "Data Operasional & Alokasi",
+            "body": "Entri penjualan POS, tingkat stok, tanggal batch umur simpan, transfer stok antar front, alokasi dana spend-only, harga barang, batas rentang profit, riwayat pembayaran sewa, pesan chat, dan media properti yang diunggah."
           }
         ]
       },
@@ -563,13 +569,13 @@ VALUES
         "title": "Bagaimana Kami Menggunakan Data Anda",
         "subsections": [
           {
-            "body": "Untuk memfasilitasi kontrak sewa digital, pemesanan booth bazaar temporer, penagihan, dan transfer pencairan otomatis."
+            "body": "Untuk memfasilitasi kontrak sewa digital, pemesanan booth bazaar temporer, penagihan, dan transfer otomatis."
           },
           {
-            "body": "Untuk menampilkan katalog supplier B2B ke kategori bisnis Venture yang relevan."
+            "body": "Untuk menampilkan katalog supplier B2B ke kategori bisnis Venture yang relevan serta menghasilkan insight peluang stok teragregasi yang aman privasinya."
           },
           {
-            "body": "Untuk menyusun analisis proyeksi bisnis historis dan menyimpan riwayat laporan terstruktur yang dapat diakses melalui dashboard pengguna."
+            "body": "Untuk menghasilkan ringkasan bisnis on-demand, peringatan operasional cerdas, serta pagar batas harga dan umur simpan khusus bagi akun Anda sendiri."
           },
           {
             "body": "Untuk memungkinkan pemeriksaan identitas antar-pihak (Penyewa dan Pemilik Lapak) saat pelaksanaan kontrak digital atau sengketa deposit."
@@ -587,7 +593,7 @@ VALUES
           },
           {
             "title": "Kerahasiaan Data Pendapatan",
-            "body": "Angka pendapatan individu Venture dan pembukuan POS bersifat pribadi khusus untuk akun bisnis pengguna. Pemilik Lapak tidak dapat melihat pendapatan kotor atau margin keuntungan penyewa secara tepat."
+            "body": "Angka pendapatan individu Venture dan pembukuan POS bersifat pribadi khusus untuk akun bisnis pengguna. Pemilik Lapak tidak dapat melihat pendapatan kotor atau margin keuntungan penyewa secara tepat, dan Supplier tidak dapat melihat identitas personal dari pembeli non-regular."
           },
           {
             "title": "Infrastruktur Aman",
@@ -607,16 +613,15 @@ VALUES
       }
     ]$json$::jsonb
 )
-ON CONFLICT (doc_type, lang) DO UPDATE 
+ON CONFLICT (doc_type, lang) DO UPDATE
 SET title = EXCLUDED.title, description = EXCLUDED.description, sections_json = EXCLUDED.sections_json, updated_at = CURRENT_TIMESTAMP;
-
 
 -- =============================================================================
 -- 3. COOKIES & LOCAL STORAGE POLICY (EN & ID)
 -- =============================================================================
 
 INSERT INTO cms_legal_documents (id, doc_type, lang, title, description, sections_json)
-VALUES 
+VALUES
 (
     gen_random_uuid(),
     'cookies',
@@ -693,5 +698,5 @@ VALUES
       }
     ]$json$::jsonb
 )
-ON CONFLICT (doc_type, lang) DO UPDATE 
+ON CONFLICT (doc_type, lang) DO UPDATE
 SET title = EXCLUDED.title, description = EXCLUDED.description, sections_json = EXCLUDED.sections_json, updated_at = CURRENT_TIMESTAMP;
