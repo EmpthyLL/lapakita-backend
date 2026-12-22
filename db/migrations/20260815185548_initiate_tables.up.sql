@@ -99,7 +99,6 @@ CREATE INDEX idx_payment_methods_user_id ON payment_methods(user_id);
 -- 2. BUSINESS TYPES, STALL VALUATION PRESETS, BUSINESSES & FRONTS
 -- =============================================================================
 
--- Murni master kategori multi-bahasa (tanpa angka benchmark & preset)
 CREATE TABLE business_types (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     label_lang JSONB NOT NULL DEFAULT '{"en": "", "id": ""}'::jsonb,
@@ -110,7 +109,6 @@ CREATE TABLE business_types (
     deleted_at TIMESTAMP WITH TIME ZONE DEFAULT NULL
 );
 
--- Single source of truth untuk valuasi harga stall & preset pencarian business_type
 CREATE TABLE stall_valuation_presets (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     preset_category VARCHAR(32) NOT NULL,
@@ -130,7 +128,6 @@ CREATE TABLE stall_valuation_presets (
     mid_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     max_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
 
-    -- Daftar business_type_id yang cocok (opsional, untuk rekomendasi/filtering)
     applicable_business_type_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
 
     is_active BOOLEAN DEFAULT TRUE,
@@ -173,7 +170,7 @@ CREATE INDEX idx_business_fronts_business_id ON business_fronts(business_id);
 CREATE INDEX idx_business_fronts_deleted_at ON business_fronts(deleted_at);
 
 -- =============================================================================
--- 3. SUPPLIER PROFILES & REGULARS
+-- 3. SUPPLIER PROFILES
 -- =============================================================================
 
 CREATE TABLE supplier_profiles (
@@ -197,18 +194,6 @@ CREATE TABLE supplier_profiles (
 
 CREATE INDEX idx_supplier_profiles_user_id ON supplier_profiles(user_id);
 CREATE INDEX idx_supplier_profiles_supplier_code ON supplier_profiles(supplier_code);
-
-CREATE TABLE supplier_regulars (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    venture_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
-    supplier_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(venture_user_id, supplier_user_id)
-);
-
-CREATE INDEX idx_supplier_regulars_venture_user_id ON supplier_regulars(venture_user_id);
-CREATE INDEX idx_supplier_regulars_supplier_user_id ON supplier_regulars(supplier_user_id);
 
 -- =============================================================================
 -- 4. PHYSICAL STALLS
@@ -485,6 +470,7 @@ CREATE TABLE pos_stocks (
     business_front_id UUID REFERENCES business_fronts(id) ON DELETE CASCADE,
     
     name VARCHAR(255) NOT NULL,
+    normalized_name VARCHAR(255) NOT NULL DEFAULT '',
     sku VARCHAR(64),
     unit VARCHAR(32) NOT NULL DEFAULT 'pcs',
     
@@ -505,6 +491,7 @@ CREATE TABLE pos_stocks (
 CREATE INDEX idx_pos_stocks_business_id ON pos_stocks(business_id);
 CREATE INDEX idx_pos_stocks_front_id ON pos_stocks(business_front_id);
 CREATE INDEX idx_pos_stocks_shelf_life ON pos_stocks(business_id, nearest_shelf_life_end_date) WHERE has_shelf_life = TRUE;
+CREATE INDEX idx_pos_stocks_norm_trgm ON pos_stocks USING gin (normalized_name gin_trgm_ops);
 
 CREATE TABLE pos_front_stocks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -577,12 +564,19 @@ CREATE TABLE pos_items (
     discount_price NUMERIC(15, 2) DEFAULT NULL,
     cost_price NUMERIC(15, 2) DEFAULT 0.00,
     
-    -- Profit Range Guardrail & Discount
+    -- Profit Range Guardrail
     profit_range_mode VARCHAR(16) NOT NULL DEFAULT 'percent', -- 'percent' atau 'flat'
     min_profit_value NUMERIC(15, 2) DEFAULT NULL,
     max_profit_value NUMERIC(15, 2) DEFAULT NULL,
+    
+    -- Discount Schedule & Conditions (bisa aktif/nonaktif, by period date, & bersyarat)
+    is_discount_active BOOLEAN NOT NULL DEFAULT FALSE,
     discount_type VARCHAR(16) DEFAULT NULL,                   -- 'percent' atau 'flat'
     discount_value NUMERIC(15, 2) DEFAULT NULL,
+    discount_start_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    discount_end_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    discount_min_transaction NUMERIC(15, 2) DEFAULT NULL,     -- NULL = tanpa minimal transaksi
+    discount_max_amount NUMERIC(15, 2) DEFAULT NULL,          -- Maksimal potongan Rp (terutama untuk percent)
     
     track_stock BOOLEAN DEFAULT TRUE,
     is_favorite BOOLEAN DEFAULT FALSE,
@@ -595,6 +589,8 @@ CREATE TABLE pos_items (
 );
 
 CREATE INDEX idx_pos_items_business_id ON pos_items(business_id);
+CREATE INDEX idx_pos_items_active_discount ON pos_items(business_id, is_discount_active, discount_start_at, discount_end_at)
+    WHERE is_discount_active = TRUE;
 
 CREATE TABLE pos_item_stocks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -615,7 +611,14 @@ CREATE TABLE pos_transactions (
     
     receipt_number VARCHAR(64) UNIQUE NOT NULL,
     subtotal_amount NUMERIC(15, 2) NOT NULL,
+    
+    -- Mendukung diskon otomatis maupun input manual / impor Excel
     discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    discount_type VARCHAR(16) DEFAULT NULL,                   -- 'percent' atau 'flat'
+    discount_value NUMERIC(15, 2) DEFAULT NULL,
+    is_manual_discount BOOLEAN NOT NULL DEFAULT FALSE,
+    discount_notes TEXT DEFAULT NULL,
+    
     total_amount NUMERIC(15, 2) NOT NULL,
     payment_method VARCHAR(32) NOT NULL,
     status VARCHAR(32) NOT NULL DEFAULT 'completed',
@@ -638,6 +641,12 @@ CREATE TABLE pos_transaction_items (
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_price NUMERIC(15, 2) NOT NULL,
     unit_cost_snapshot NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    
+    -- Diskon per item (otomatis atau manual / impor Excel)
+    discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    discount_type VARCHAR(16) DEFAULT NULL,                   -- 'percent' atau 'flat'
+    discount_value NUMERIC(15, 2) DEFAULT NULL,
+    
     subtotal NUMERIC(15, 2) NOT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -656,6 +665,7 @@ CREATE TABLE supplier_catalogs (
     target_business_type_ids JSONB DEFAULT '[]'::jsonb,
     
     name VARCHAR(255) NOT NULL,
+    normalized_name VARCHAR(255) NOT NULL DEFAULT '',
     description TEXT,
     unit_type VARCHAR(32) NOT NULL,
     price_per_unit NUMERIC(15, 2) NOT NULL,
@@ -663,12 +673,19 @@ CREATE TABLE supplier_catalogs (
     moq INT DEFAULT 1,
     tiered_pricing JSONB,
     
-    -- Profit Range Guardrail & Discount
+    -- Profit Range Guardrail
     profit_range_mode VARCHAR(16) NOT NULL DEFAULT 'percent', -- 'percent' atau 'flat'
     min_profit_value NUMERIC(15, 2) DEFAULT NULL,
     max_profit_value NUMERIC(15, 2) DEFAULT NULL,
+    
+    -- Discount Schedule & Conditions (bisa aktif/nonaktif, by period date, & bersyarat)
+    is_discount_active BOOLEAN NOT NULL DEFAULT FALSE,
     discount_type VARCHAR(16) DEFAULT NULL,                   -- 'percent' atau 'flat'
     discount_value NUMERIC(15, 2) DEFAULT NULL,
+    discount_start_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    discount_end_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    discount_min_transaction NUMERIC(15, 2) DEFAULT NULL,     -- NULL = tanpa minimal transaksi
+    discount_max_amount NUMERIC(15, 2) DEFAULT NULL,          -- Maksimal potongan Rp
     
     stock_quantity INT NOT NULL DEFAULT 0,
     has_shelf_life BOOLEAN NOT NULL DEFAULT FALSE,
@@ -685,8 +702,11 @@ CREATE TABLE supplier_catalogs (
 );
 
 CREATE INDEX idx_supplier_catalogs_supplier_user_id ON supplier_catalogs(supplier_user_id);
+CREATE INDEX idx_supplier_catalogs_norm_trgm ON supplier_catalogs USING gin (normalized_name gin_trgm_ops);
+CREATE INDEX idx_supplier_catalogs_active_discount ON supplier_catalogs(supplier_user_id, is_discount_active, discount_start_at, discount_end_at)
+    WHERE is_discount_active = TRUE;
 
--- Khusus aturan otomatis untuk buyer NON-REGULAR
+-- Aturan diskon otomatis untuk buyer (NON-REGULAR atau umum) berdasarkan kuota/syarat/periode
 CREATE TABLE supplier_loyalty_rules (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     supplier_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -698,9 +718,14 @@ CREATE TABLE supplier_loyalty_rules (
     min_total_quantity INT DEFAULT NULL,
     min_total_spend NUMERIC(15, 2) DEFAULT NULL,
     min_profit_contribution NUMERIC(15, 2) DEFAULT NULL,
+    min_transaction_amount NUMERIC(15, 2) DEFAULT NULL,       -- Minimal nilai transaksi per order
+    max_discount_amount NUMERIC(15, 2) DEFAULT NULL,          -- Maksimal potongan Rp per order
     
-    discount_type VARCHAR(16) NOT NULL DEFAULT 'percent', -- 'percent' atau 'flat'
+    discount_type VARCHAR(16) NOT NULL DEFAULT 'percent',     -- 'percent' atau 'flat'
     discount_value NUMERIC(15, 2) NOT NULL,
+    
+    valid_from TIMESTAMP WITH TIME ZONE DEFAULT NULL,         -- NULL = langsung berlaku
+    valid_until TIMESTAMP WITH TIME ZONE DEFAULT NULL,        -- NULL = tanpa batas waktu
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -715,12 +740,15 @@ CREATE TABLE supplier_regulars (
     business_id UUID REFERENCES businesses(id) ON DELETE SET NULL,
     supplier_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     
-    -- Diskon Personal untuk Regular Buyer ini
+    -- Diskon Personal untuk Regular Buyer ini (kuota order, periode waktu, & syarat)
     has_discount BOOLEAN NOT NULL DEFAULT FALSE,
     discount_type VARCHAR(16) DEFAULT NULL,                  -- 'percent' atau 'flat'
     discount_value NUMERIC(15, 2) DEFAULT NULL,
+    discount_min_transaction NUMERIC(15, 2) DEFAULT NULL,    -- Minimal nilai transaksi per order
+    discount_max_amount NUMERIC(15, 2) DEFAULT NULL,         -- Maksimal potongan Rp per order
     discount_valid_for_orders INT DEFAULT NULL,              -- Kuota berapa kali pembelian (NULL = tanpa batas order)
     discount_used_orders INT NOT NULL DEFAULT 0,             -- Counter pemakaian diskon
+    discount_start_at TIMESTAMP WITH TIME ZONE DEFAULT NULL, -- Mulai berlaku (NULL = langsung aktif)
     discount_valid_until TIMESTAMP WITH TIME ZONE DEFAULT NULL, -- Batas waktu berlaku (NULL = tanpa batas waktu)
     discount_notes TEXT DEFAULT NULL,
     
@@ -762,6 +790,7 @@ CREATE TABLE supplier_orders (
     
     order_number VARCHAR(64) UNIQUE NOT NULL,
     subtotal_amount NUMERIC(15, 2) NOT NULL,
+    discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     shipping_fee NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     total_amount NUMERIC(15, 2) NOT NULL,
     
@@ -792,6 +821,7 @@ CREATE TABLE supplier_order_items (
     unit_type_snapshot VARCHAR(32) NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_price NUMERIC(15, 2) NOT NULL,
+    discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     subtotal NUMERIC(15, 2) NOT NULL,
     
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -893,11 +923,3 @@ CREATE INDEX idx_payment_transactions_payer ON payment_transactions(payer_user_i
 CREATE INDEX idx_payment_transactions_payee ON payment_transactions(payee_user_id);
 CREATE INDEX idx_payment_transactions_order ON payment_transactions(order_id);
 CREATE INDEX idx_payment_transactions_category ON payment_transactions(transaction_category);
-
--- Kolom normalized_name di pos_stocks (tambahkan di definisi CREATE TABLE pos_stocks)
--- normalized_name VARCHAR(255) NOT NULL DEFAULT '',
-CREATE INDEX idx_pos_stocks_norm_trgm ON pos_stocks USING gin (normalized_name gin_trgm_ops);
-
--- Kolom normalized_name di supplier_catalogs (tambahkan di definisi CREATE TABLE supplier_catalogs)
--- normalized_name VARCHAR(255) NOT NULL DEFAULT '',
-CREATE INDEX idx_supplier_catalogs_norm_trgm ON supplier_catalogs USING gin (normalized_name gin_trgm_ops);
