@@ -168,6 +168,7 @@ CREATE INDEX idx_business_fronts_deleted_at ON business_fronts(deleted_at);
 
 -- =============================================================================
 -- 3. SUPPLIER PROFILES
+-- 3. SUPPLIER PROFILES
 -- =============================================================================
 
 CREATE TABLE supplier_profiles (
@@ -489,6 +490,7 @@ CREATE TABLE pos_stocks (
     
     name VARCHAR(255) NOT NULL,
     normalized_name VARCHAR(255) NOT NULL DEFAULT '',
+    normalized_name VARCHAR(255) NOT NULL DEFAULT '',
     sku VARCHAR(64),
     unit VARCHAR(32) NOT NULL DEFAULT 'pcs',
     
@@ -509,6 +511,7 @@ CREATE TABLE pos_stocks (
 CREATE INDEX idx_pos_stocks_business_id ON pos_stocks(business_id);
 CREATE INDEX idx_pos_stocks_front_id ON pos_stocks(business_front_id);
 CREATE INDEX idx_pos_stocks_shelf_life ON pos_stocks(business_id, nearest_shelf_life_end_date) WHERE has_shelf_life = TRUE;
+CREATE INDEX idx_pos_stocks_norm_trgm ON pos_stocks USING gin (normalized_name gin_trgm_ops);
 CREATE INDEX idx_pos_stocks_norm_trgm ON pos_stocks USING gin (normalized_name gin_trgm_ops);
 
 CREATE TABLE pos_front_stocks (
@@ -607,6 +610,8 @@ CREATE TABLE pos_items (
 CREATE INDEX idx_pos_items_business_id ON pos_items(business_id);
 CREATE INDEX idx_pos_items_active_discount ON pos_items(business_id, is_discount_active, discount_start_at, discount_end_at)
     WHERE is_discount_active = TRUE;
+CREATE INDEX idx_pos_items_active_discount ON pos_items(business_id, is_discount_active, discount_start_at, discount_end_at)
+    WHERE is_discount_active = TRUE;
 
 CREATE TABLE pos_item_stocks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -680,6 +685,7 @@ CREATE TABLE supplier_catalogs (
     
     name VARCHAR(255) NOT NULL,
     normalized_name VARCHAR(255) NOT NULL DEFAULT '',
+    normalized_name VARCHAR(255) NOT NULL DEFAULT '',
     description TEXT,
     unit_type VARCHAR(32) NOT NULL,
     price_per_unit NUMERIC(15, 2) NOT NULL,
@@ -714,6 +720,9 @@ CREATE TABLE supplier_catalogs (
 );
 
 CREATE INDEX idx_supplier_catalogs_supplier_user_id ON supplier_catalogs(supplier_user_id);
+CREATE INDEX idx_supplier_catalogs_norm_trgm ON supplier_catalogs USING gin (normalized_name gin_trgm_ops);
+CREATE INDEX idx_supplier_catalogs_active_discount ON supplier_catalogs(supplier_user_id, is_discount_active, discount_start_at, discount_end_at)
+    WHERE is_discount_active = TRUE;
 CREATE INDEX idx_supplier_catalogs_norm_trgm ON supplier_catalogs USING gin (normalized_name gin_trgm_ops);
 CREATE INDEX idx_supplier_catalogs_active_discount ON supplier_catalogs(supplier_user_id, is_discount_active, discount_start_at, discount_end_at)
     WHERE is_discount_active = TRUE;
@@ -800,6 +809,7 @@ CREATE TABLE supplier_orders (
     order_number VARCHAR(64) UNIQUE NOT NULL,
     subtotal_amount NUMERIC(15, 2) NOT NULL,
     discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     shipping_fee NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     total_amount NUMERIC(15, 2) NOT NULL,
     
@@ -830,6 +840,7 @@ CREATE TABLE supplier_order_items (
     unit_type_snapshot VARCHAR(32) NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
     unit_price NUMERIC(15, 2) NOT NULL,
+    discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     discount_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     subtotal NUMERIC(15, 2) NOT NULL,
     

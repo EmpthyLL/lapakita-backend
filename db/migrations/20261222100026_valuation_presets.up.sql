@@ -165,3 +165,294 @@ INSERT INTO stall_valuation_presets (
 (gen_random_uuid(), 'landmark', 'airport', 'Airport / Logistics Hub (3–5 km)',  3.00,  5.00, 'flat', 120000, 210000,  330000, '[]'::jsonb),
 (gen_random_uuid(), 'landmark', 'airport', 'Airport / Logistics Hub (5–10 km)', 5.00, 10.00, 'flat',  40000,  85000,  150000, '[]'::jsonb),
 (gen_random_uuid(), 'landmark', 'airport', 'Airport / Logistics Hub (> 10 km)',10.00,  NULL, 'flat',      0,      0,       0, '[]'::jsonb);
+
+-- =============================================================================
+-- SET applicable_business_type_ids PADA stall_valuation_presets
+-- (Otomatis mengambil UUID aktual dari tabel business_types)
+-- =============================================================================
+
+-- 1. DEFAULT: Preset yang berlaku umum untuk SEMUA business_types (28 tipe)
+--    (permanence, placement, floor_rate, size_rate, & fasilitas/landmark umum)
+WITH all_bt AS (
+    SELECT COALESCE(jsonb_agg(id), '[]'::jsonb) AS ids
+    FROM business_types
+    WHERE deleted_at IS NULL
+)
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = all_bt.ids
+FROM all_bt
+WHERE svp.preset_category IN ('permanence', 'placement', 'floor_rate', 'size_rate')
+   OR (svp.preset_category = 'facility' AND svp.preset_key IN (
+        'power', 'water', 'drainage', 'air-conditioner', 'wifi',
+        'parking', 'toilet', 'trash-area', 'cleaning-service', 'security', 'cctv'
+   ))
+   OR (svp.preset_category = 'landmark' AND svp.preset_key IN (
+        'office', 'residential', 'transit-station', 'transit-bus',
+        'government', 'gas-station', 'airport'
+   ));
+
+-- 2. PROPERTY TYPE: Mapping berdasarkan kecocokan fisik usaha
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Full-Service Restaurant', 'Coffee Shop & Cafe', 'Bakery & Pastry Shop',
+        'Quick-Service / Fast Food', 'Cloud Kitchen & Pre-Order Culinary',
+        'Mini Market & Convenience Store', 'Fashion, Apparel & Accessory Boutique',
+        'General Retail & Hobby Store', 'Gadget, Electronics & Accessories',
+        'Building Materials, Hardware & Paint Store', 'Pet Shop, Pet Food & Grooming',
+        'Agricultural Supplies, Seeds & Gardening',
+        'Pharmacy, Drugstore & Medical Supplies', 'Medical Clinic, Optical & Wellness Practice',
+        'Cosmetics, Skincare & Personal Care', 'Beauty Salon, Barbershop & Spa',
+        'Service, Repair Shop & Laundry', 'Automotive Workshop, Spare Parts & Wash',
+        'Professional Office & Agency', 'Education & Studio Space',
+        'Handicraft, Florist & Custom Hampers', 'Custom Printing, Merch & Apparel Production',
+        'Light Woodworking, Leather & Artisan Workshop'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'shophouse';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Coffee Shop & Cafe', 'Beverage & Snack Kiosk', 'Street Food & Hawker Stall',
+        'Food Truck & Mobile Unit', 'Cloud Kitchen & Pre-Order Culinary',
+        'Service, Repair Shop & Laundry', 'Automotive Workshop, Spare Parts & Wash',
+        'Handicraft, Florist & Custom Hampers', 'Light Woodworking, Leather & Artisan Workshop'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'garage-driveway';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Coffee Shop & Cafe', 'Bakery & Pastry Shop', 'Quick-Service / Fast Food',
+        'Beverage & Snack Kiosk', 'Street Food & Hawker Stall',
+        'Fresh Fruits, Vegetables & Spices', 'Gadget, Electronics & Accessories',
+        'Handicraft, Florist & Custom Hampers', 'Service, Repair Shop & Laundry'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'street-kiosk';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Full-Service Restaurant', 'Coffee Shop & Cafe', 'Bakery & Pastry Shop',
+        'Quick-Service / Fast Food', 'Mini Market & Convenience Store',
+        'Fashion, Apparel & Accessory Boutique', 'General Retail & Hobby Store',
+        'Gadget, Electronics & Accessories', 'Pet Shop, Pet Food & Grooming',
+        'Pharmacy, Drugstore & Medical Supplies', 'Medical Clinic, Optical & Wellness Practice',
+        'Cosmetics, Skincare & Personal Care', 'Beauty Salon, Barbershop & Spa',
+        'Education & Studio Space', 'Handicraft, Florist & Custom Hampers'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'mall-shop';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Coffee Shop & Cafe', 'Bakery & Pastry Shop', 'Beverage & Snack Kiosk',
+        'Fashion, Apparel & Accessory Boutique', 'General Retail & Hobby Store',
+        'Gadget, Electronics & Accessories', 'Cosmetics, Skincare & Personal Care',
+        'Handicraft, Florist & Custom Hampers'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'mall-island';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Meat, Poultry & Seafood Retail', 'Fresh Fruits, Vegetables & Spices',
+        'General Retail & Hobby Store', 'Fashion, Apparel & Accessory Boutique',
+        'Building Materials, Hardware & Paint Store', 'Pet Shop, Pet Food & Grooming',
+        'Agricultural Supplies, Seeds & Gardening', 'Pharmacy, Drugstore & Medical Supplies',
+        'Cosmetics, Skincare & Personal Care', 'Service, Repair Shop & Laundry',
+        'Street Food & Hawker Stall', 'Beverage & Snack Kiosk'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'traditional-market-shop';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Meat, Poultry & Seafood Retail', 'Fresh Fruits, Vegetables & Spices',
+        'Street Food & Hawker Stall', 'Beverage & Snack Kiosk',
+        'General Retail & Hobby Store', 'Agricultural Supplies, Seeds & Gardening'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'open-market-stall';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Full-Service Restaurant', 'Coffee Shop & Cafe', 'Bakery & Pastry Shop',
+        'Quick-Service / Fast Food', 'Beverage & Snack Kiosk', 'Street Food & Hawker Stall'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'food-court-counter';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Beverage & Snack Kiosk', 'Street Food & Hawker Stall',
+        'Fresh Fruits, Vegetables & Spices', 'Handicraft, Florist & Custom Hampers'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'street-vendor-spot';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Food Truck & Mobile Unit', 'Coffee Shop & Cafe', 'Beverage & Snack Kiosk',
+        'Street Food & Hawker Stall', 'Quick-Service / Fast Food'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'food-truck-spot';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Coffee Shop & Cafe', 'Bakery & Pastry Shop', 'Beverage & Snack Kiosk',
+        'Street Food & Hawker Stall', 'Fashion, Apparel & Accessory Boutique',
+        'General Retail & Hobby Store', 'Cosmetics, Skincare & Personal Care',
+        'Handicraft, Florist & Custom Hampers', 'Custom Printing, Merch & Apparel Production'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'bazaar-booth';
+
+-- 3. FACILITIES SPESIFIK: F&B, Retail, Workshop, Office
+-- Grease Trap, Gas Pipeline, Ventilation (F&B & Workshop terkait)
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND (
+        bt.group_name_lang->>'en' = 'F&B (Food & Beverages)'
+        OR bt.label_lang->>'en' IN ('Service, Repair Shop & Laundry', 'Light Woodworking, Leather & Artisan Workshop')
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'facility' AND svp.preset_key IN ('grease-trap', 'gas-pipeline', 'ventilation');
+
+-- High Power (>2200W)
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Full-Service Restaurant', 'Coffee Shop & Cafe', 'Bakery & Pastry Shop',
+        'Quick-Service / Fast Food', 'Cloud Kitchen & Pre-Order Culinary',
+        'Meat, Poultry & Seafood Retail', 'Mini Market & Convenience Store',
+        'Beauty Salon, Barbershop & Spa', 'Service, Repair Shop & Laundry',
+        'Automotive Workshop, Spare Parts & Wash', 'Custom Printing, Merch & Apparel Production',
+        'Light Woodworking, Leather & Artisan Workshop'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'facility' AND svp.preset_key = 'high-power';
+
+-- Seating
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Full-Service Restaurant', 'Coffee Shop & Cafe', 'Bakery & Pastry Shop',
+        'Quick-Service / Fast Food', 'Beverage & Snack Kiosk', 'Street Food & Hawker Stall',
+        'Food Truck & Mobile Unit', 'Medical Clinic, Optical & Wellness Practice',
+        'Beauty Salon, Barbershop & Spa', 'Education & Studio Space', 'Professional Office & Agency'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'facility' AND svp.preset_key = 'seating';
+
+-- Display Case
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND (
+        bt.group_name_lang->>'en' IN ('Retail & Commerce', 'Healthcare, Beauty & Wellness')
+        OR bt.label_lang->>'en' IN ('Bakery & Pastry Shop', 'Coffee Shop & Cafe', 'Handicraft, Florist & Custom Hampers')
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'facility' AND svp.preset_key = 'display-case';
+
+-- Storage
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.group_name_lang->>'en' IN (
+        'F&B (Food & Beverages)', 'Retail & Commerce', 'Crafts, Production & Workshop', 'Services & Automotive'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'facility' AND svp.preset_key = 'storage';
+
+-- Reception & TV Display
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Full-Service Restaurant', 'Coffee Shop & Cafe', 'Quick-Service / Fast Food',
+        'Mini Market & Convenience Store', 'Gadget, Electronics & Accessories',
+        'Medical Clinic, Optical & Wellness Practice', 'Beauty Salon, Barbershop & Spa',
+        'Professional Office & Agency', 'Education & Studio Space'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'facility' AND svp.preset_key IN ('reception', 'tv-display');
+
+-- 4. LANDMARKS SPESIFIK
+-- Campus & School
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Coffee Shop & Cafe', 'Bakery & Pastry Shop', 'Quick-Service / Fast Food',
+        'Beverage & Snack Kiosk', 'Street Food & Hawker Stall', 'Food Truck & Mobile Unit',
+        'Mini Market & Convenience Store', 'Fashion, Apparel & Accessory Boutique',
+        'General Retail & Hobby Store', 'Gadget, Electronics & Accessories',
+        'Cosmetics, Skincare & Personal Care', 'Beauty Salon, Barbershop & Spa',
+        'Service, Repair Shop & Laundry', 'Education & Studio Space',
+        'Custom Printing, Merch & Apparel Production', 'Handicraft, Florist & Custom Hampers'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'landmark' AND svp.preset_key IN ('campus', 'school');
+
+-- Market
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Meat, Poultry & Seafood Retail', 'Fresh Fruits, Vegetables & Spices',
+        'Street Food & Hawker Stall', 'Beverage & Snack Kiosk',
+        'Mini Market & Convenience Store', 'General Retail & Hobby Store',
+        'Fashion, Apparel & Accessory Boutique', 'Building Materials, Hardware & Paint Store',
+        'Pet Shop, Pet Food & Grooming', 'Agricultural Supplies, Seeds & Gardening',
+        'Pharmacy, Drugstore & Medical Supplies'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'landmark' AND svp.preset_key = 'market';
+
+-- Healthcare
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Pharmacy, Drugstore & Medical Supplies', 'Medical Clinic, Optical & Wellness Practice',
+        'Mini Market & Convenience Store', 'Coffee Shop & Cafe', 'Bakery & Pastry Shop',
+        'Beverage & Snack Kiosk', 'Fresh Fruits, Vegetables & Spices',
+        'Handicraft, Florist & Custom Hampers'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'landmark' AND svp.preset_key = 'healthcare';
+
+-- Culinary Center
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.group_name_lang->>'en' = 'F&B (Food & Beverages)'
+), '[]'::jsonb)
+WHERE svp.preset_category = 'landmark' AND svp.preset_key = 'culinary-center';
