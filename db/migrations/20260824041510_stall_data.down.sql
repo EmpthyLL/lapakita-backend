@@ -1,1 +1,1 @@
-TRUNCATE TABLE stalls CASCADE;
+TRUNCATE TABLE stalls, stall_details CASCADE;
