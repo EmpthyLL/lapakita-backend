@@ -220,7 +220,7 @@ VALUES
     (
         gen_random_uuid (),
         'en',
-        'Stall Search, Permanence & Target ROI Filter',
+        'Stall Search, Permanence & Preset Pricing',
         'How do the Operational Permanence Search Tabs work?',
         'You can filter spaces by 3 operational levels: Permanent (standalone shophouses with 24/7 access & sqm physical specs), Semi-Permanent (mall shops, food courts, and traditional market stalls bound by parent complex operating hours), and Temporary (short-term bazaar booths, food truck spots, and street vendor spots).',
         'venture',
@@ -229,7 +229,7 @@ VALUES
     (
         gen_random_uuid (),
         'en',
-        'Stall Search, Permanence & Target ROI Filter',
+        'Stall Search, Permanence & Preset Pricing',
         'How does the Landmark & Radius search work?',
         'You can search by city or street, or pair a specific landmark (such as a university, school, or office complex) with a custom radius distance (e.g., within 3 km) to find nearby available stalls.',
         'venture',
@@ -238,9 +238,9 @@ VALUES
     (
         gen_random_uuid (),
         'en',
-        'Stall Search, Permanence & Target ROI Filter',
-        'What is the Budget & Target ROI Match filter?',
-        'For Permanent & Semi-Permanent stalls, input your total capital, business preset, and target BEP months to filter mathematically viable rents. For Temporary Bazaar spots, input your Target Daily Revenue to surface daily or monthly event rates that match your sales goals.',
+        'Stall Search, Permanence & Preset Pricing',
+        'How does the Preset Rent & Deposit filter work?',
+        'Simply choose your Business Type and permanence level (Permanent, Semi-Permanent, or Temporary). Based on our valuation presets, Lapakita displays realistic Min–Max rent and security deposit ranges tailored to your business type — no need to guess capital or calculate break-even timelines manually.',
         'venture',
         6
     ),
@@ -249,7 +249,7 @@ VALUES
         'en',
         'Lease Contracts, Keys & Deposits',
         'What happens once the owner approves my lease request?',
-        'A digital contract is created with price-locked terms. Once you complete the initial rent payment and security deposit through the Payment Gateway on or before your selected start date, the lease becomes active.',
+        'A digital contract is created with price-locked terms. Once you complete the initial rent payment and security deposit through the Payment Gateway on or before your selected start date, the lease becomes active. Failing to pay by the deadline allows the Owner to cancel the booking, deduct 1 star from your Tenant rating, and record a failed payment toward anti-spam flagging.',
         'venture',
         7
     ),
@@ -323,7 +323,7 @@ VALUES
     (
         gen_random_uuid (),
         'id',
-        'Pencarian Lapak, Permanensi & Filter Target ROI',
+        'Pencarian Lapak, Permanensi & Harga Preset',
         'Bagaimana cara kerja Tab Pencarian Permanensi Operasional?',
         'Anda dapat memfilter ruang berdasarkan 3 tingkat operasional: Permanen (ruko independen dengan akses 24/7 & spesifikasi fisik m2), Semi-Permanen (toko mall, food court, dan lapak pasar tradisional yang terikat jam operasional komplek induk), dan Temporer (booth bazaar jangka pendek, spot food truck, dan lapak PKL).',
         'venture',
@@ -332,7 +332,7 @@ VALUES
     (
         gen_random_uuid (),
         'id',
-        'Pencarian Lapak, Permanensi & Filter Target ROI',
+        'Pencarian Lapak, Permanensi & Harga Preset',
         'Bagaimana cara kerja pencarian Landmark & Radius?',
         'Anda dapat mencari berdasarkan kota atau jalan, atau memasangkan landmark tertentu (seperti universitas, sekolah, atau komplek perkantoran) dengan jarak radius kustom (misal: dalam radius 3 km) untuk menemukan lapak terdekat.',
         'venture',
@@ -341,9 +341,9 @@ VALUES
     (
         gen_random_uuid (),
         'id',
-        'Pencarian Lapak, Permanensi & Filter Target ROI',
-        'Apa itu filter Anggaran & Cocokkan Target ROI?',
-        'Untuk lapak Permanen & Semi-Permanen, masukkan total modal, preset jenis bisnis, dan target bulan BEP untuk memfilter harga sewa yang layak secara matematis. Untuk spot Bazaar Temporer, masukkan Target Pendapatan Harian untuk menampilkan tarif harian/bulanan yang cocok dengan target penjualan Anda.',
+        'Pencarian Lapak, Permanensi & Harga Preset',
+        'Bagaimana cara kerja filter Preset Harga Sewa & Deposit?',
+        'Cukup pilih Jenis Bisnis dan tingkat permanensi (Permanen, Semi-Permanen, atau Temporer). Berdasarkan preset valuasi kami, Lapakita menampilkan rentang harga sewa Min–Max dan deposit jaminan yang sesuai dengan jenis bisnis Anda — tanpa perlu menebak modal atau menghitung balik modal secara manual.',
         'venture',
         6
     ),
@@ -352,7 +352,7 @@ VALUES
         'id',
         'Kontrak Sewa, Kunci & Deposit Jaminan',
         'Apa yang terjadi setelah pemilik menyetujui pengajuan sewa saya?',
-        'Kontrak digital akan dibuat dengan tarif yang terkunci. Setelah Anda melakukan pembayaran sewa awal dan deposit jaminan melalui Payment Gateway pada atau sebelum tanggal mulai yang dipilih, masa sewa resmi aktif.',
+        'Kontrak digital akan dibuat dengan tarif yang terkunci. Setelah Anda melakukan pembayaran sewa awal dan deposit jaminan melalui Payment Gateway pada atau sebelum tanggal mulai yang dipilih, masa sewa resmi aktif. Jika gagal membayar melewati batas waktu, Pemilik berhak membatalkan pesanan, mengurangi 1 bintang dari rating Tenant Anda, serta mencatat kegagalan bayar pada sistem anti-spam.',
         'venture',
         7
     ),

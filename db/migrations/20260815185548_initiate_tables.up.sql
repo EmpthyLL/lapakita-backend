@@ -24,13 +24,14 @@ CREATE TABLE users (
     
     active_role VARCHAR(32) DEFAULT 'venture', -- 'venture', 'owner', 'supplier'
     
-    -- Anti-spam & lease commitment tracker (2x skip bayar dalam 30 hari -> wajib deposit 35%)
-    flagged_count INT NOT NULL DEFAULT 0,
+    -- Anti-spam & lease commitment tracker (2x gagal bayar dalam 30 hari -> wajib deposit 35%)
+    failed_payment_count INT NOT NULL DEFAULT 0,
+    last_failed_payment_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     flagged_until TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     
     -- Rating summary per persona
-    venture_rating_avg NUMERIC(3, 2) NOT NULL DEFAULT 0.00,
-    venture_review_count INT NOT NULL DEFAULT 0,
+    tenant_rating_avg NUMERIC(3, 2) NOT NULL DEFAULT 0.00,
+    tenant_review_count INT NOT NULL DEFAULT 0,
     owner_rating_avg NUMERIC(3, 2) NOT NULL DEFAULT 0.00,
     owner_review_count INT NOT NULL DEFAULT 0,
     supplier_rating_avg NUMERIC(3, 2) NOT NULL DEFAULT 0.00,
@@ -280,7 +281,7 @@ CREATE TABLE stall_details (
 );
 
 -- =============================================================================
--- 5. LEASE CONTRACTS, REVIEWS (STALL & VENTURE), INSPECTIONS & CLAIMS
+-- 5. LEASE CONTRACTS, REVIEWS (STALL & TENANT), INSPECTIONS & CLAIMS
 -- =============================================================================
 
 CREATE TABLE lease_contracts (
@@ -303,7 +304,7 @@ CREATE TABLE lease_contracts (
     owner_signature JSONB DEFAULT NULL,
     contract_hash_sha256 VARCHAR(64) DEFAULT NULL,
 
-    status VARCHAR(32) NOT NULL DEFAULT 'pending_approval',
+    status VARCHAR(32) NOT NULL DEFAULT 'pending_approval', -- 'pending_approval', 'active', 'completed', 'terminated', 'cancelled'
     
     is_deposit_refunded BOOLEAN DEFAULT FALSE,
     refunded_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
@@ -333,19 +334,19 @@ CREATE TABLE stall_reviews (
 
 CREATE INDEX idx_stall_reviews_stall_id ON stall_reviews(stall_id);
 
--- Review Owner -> Venture (saat sewa selesai)
-CREATE TABLE venture_reviews (
+-- Review Owner -> Tenant (saat sewa selesai)
+CREATE TABLE tenant_reviews (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     lease_contract_id UUID UNIQUE NOT NULL REFERENCES lease_contracts(id) ON DELETE CASCADE,
     owner_user_id UUID NOT NULL REFERENCES users(id),
-    venture_user_id UUID NOT NULL REFERENCES users(id),
+    tenant_user_id UUID NOT NULL REFERENCES users(id),
     rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
     criteria_ratings JSONB NOT NULL DEFAULT '{}'::jsonb, -- e.g. {"cleanliness": 5, "timeliness": 5, "rule_compliance": 4}
     comment TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_venture_reviews_venture ON venture_reviews(venture_user_id);
+CREATE INDEX idx_tenant_reviews_tenant ON tenant_reviews(tenant_user_id);
 
 CREATE TABLE stall_inspections (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

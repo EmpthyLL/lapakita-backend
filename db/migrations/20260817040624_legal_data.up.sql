@@ -61,7 +61,7 @@ VALUES
           },
           {
             "title": "Pop-Up & Bazaar Event Booking & Lease Rules",
-            "body": "Temporary bazaar booths are bound by specific event schedules, registration deadlines, slot availability, and event-specific lease rules. Event lease rules configure operating days ('everyday', 'weekends', 'weekdays', 'flexible'), attendance requirements ('mandatory_full' or 'flexible_days'), and cancellation policies ('pro_rata', 'deposit_refundable', or 'non_refundable'). Tenants applying for bazaar booths agree to abide by these event terms."
+            "body": "Temporary bazaar booths are bound by specific event schedules, registration deadlines, and slot availability. Once rented, Ventures may choose which operating days of the event they wish to open. Any loss resulting from choosing not to operate on certain days rests with the Venture. If a Venture cancels after payment, the flat event fee is refunded, while the security deposit is forfeited and non-refundable to compensate the Owner for the lost booking opportunity."
           }
         ]
       },
@@ -80,11 +80,11 @@ VALUES
           },
           {
             "title": "Ghosting Penalty & Contract Cancellation",
-            "body": "If a Tenant fails to complete payment by the Start Date deadline, the Owner holds the right to immediately cancel the contract and issue a 1-star public review for breach of commitment."
+            "body": "If a Tenant fails to complete payment by the Start Date deadline, the Owner holds the right to cancel the contract. Instead of an automatic 1-star rating, the Tenant receives a 1-star reduction on their Tenant rating, and the failure date is recorded in the platform anti-spam tracker."
           },
           {
             "title": "Refundable Anti-Spam Commitment Fee",
-            "body": "To protect Owners from application spam, users with two (2) or more unpaid or cancelled approved lease applications within a 30-day window are flagged. Flagged users are required to submit a temporary 35% commitment deposit when applying to rent a stall. This deposit is 100% REFUNDABLE and non-punitive: if the lease becomes active, 100% of the deposit is applied directly toward the Tenant's initial rent and security deposit balance. If the application is cancelled or fails to proceed before the Start Date, the commitment deposit is fully refunded back to the user's account."
+            "body": "To protect Owners from application spam, Lapakita tracks each Tenant's failed payment count and last failure date. If a Tenant fails to pay twice (2x) within a rolling 30-day window, the account is flagged for 30 days and must submit a temporary 35% refundable commitment deposit when applying to rent a stall. If another failed payment occurs while already flagged, the flag period resets to 30 days from that latest failure date, so repeated failures keep the account flagged continuously. When the lease becomes active, 100% of the commitment deposit is applied toward the Tenant's initial rent and security deposit. If the application is rejected by the Owner or withdrawn before approval, the commitment deposit is refunded in full to the user's account."
           }
         ]
       },
@@ -279,7 +279,7 @@ VALUES
           },
           {
             "title": "Pemesanan & Aturan Sewa Event Bazaar Pop-Up",
-            "body": "Booth bazaar temporer terikat oleh jadwal acara spesifik, batas waktu pendaftaran, ketersediaan slot, dan aturan sewa khusus event. Aturan sewa event mengatur hari operasional ('everyday', 'weekends', 'weekdays', 'flexible'), persyaratan kehadiran ('mandatory_full' atau 'flexible_days'), dan kebijakan pembatalan ('pro_rata', 'deposit_refundable', atau 'non_refundable'). Penyewa yang mengajukan booth bazaar setuju untuk mematuhi ketentuan acara ini."
+            "body": "Booth bazaar temporer terikat oleh jadwal acara spesifik, batas waktu pendaftaran, dan ketersediaan slot. Setelah menyewa, Venture dapat memilih hari operasional yang diinginkan selama acara berlangsung. Risiko kerugian akibat memilih untuk tidak beroperasi pada hari tertentu menjadi tanggungan Venture. Jika Venture membatalkan setelah pembayaran, biaya event flat akan dikembalikan, sedangkan deposit jaminan hangus dan tidak dapat dikembalikan sebagai kompensasi atas hilangnya peluang sewa bagi Pemilik."
           }
         ]
       },
@@ -298,11 +298,11 @@ VALUES
           },
           {
             "title": "Sanksi Ghosting & Pembatalan Kontrak",
-            "body": "Jika Penyewa gagal menyelesaikan pembayaran sesuai batas waktu Tanggal Mulai, Pemilik berhak untuk segera membatalkan kontrak dan memberikan ulasan publik bintang 1 atas pelanggaran komitmen."
+            "body": "Jika Tenant gagal menyelesaikan pembayaran sesuai batas waktu Tanggal Mulai, Pemilik berhak membatalkan kontrak. Alih-alih otomatis memberikan rating 1 bintang, rating Tenant akan dikurangi 1 bintang dan tanggal kegagalan bayar dicatat pada pelacak anti-spam platform."
           },
           {
             "title": "Biaya Komitmen Anti-Spam (Dapat Dikembalikan)",
-            "body": "Untuk melindungi Pemilik dari spam pengajuan, pengguna dengan dua (2) atau lebih pengajuan sewa yang disetujui namun tidak dibayar/dibatalkan dalam kurun 30 hari akan ditandai. Pengguna yang ditandai wajib menyerahkan deposit komitmen sementara sebesar 35% saat mengajukan sewa lapak. Deposit ini 100% DAPAT DIKEMBALIKAN dan tidak bersifat sanksi: jika sewa aktif, 100% deposit langsung dialokasikan ke pembayaran sewa awal & deposit jaminan Penyewa. Jika pengajuan dibatalkan sebelum Tanggal Mulai, deposit komitmen dikembalikan penuh ke akun pengguna."
+            "body": "Untuk melindungi Pemilik dari spam pengajuan, Lapakita melacak jumlah kegagalan bayar dan tanggal gagal bayar terakhir setiap Tenant. Jika Tenant gagal membayar dua (2) kali dalam rentang 30 hari berjalan, akun akan ditandai (flagged) selama 30 hari dan wajib menyerahkan deposit komitmen sementara sebesar 35% yang dapat dikembalikan saat mengajukan sewa lapak. Jika terjadi kegagalan bayar lagi saat masih berstatus flagged, masa flag di-reset menjadi 30 hari sejak tanggal gagal bayar terbaru, sehingga kegagalan berulang membuat akun tetap flagged. Saat sewa aktif, 100% deposit komitmen dialokasikan ke sewa awal dan deposit jaminan Tenant. Jika pengajuan ditolak oleh Pemilik atau ditarik sebelum disetujui, deposit komitmen dikembalikan penuh ke akun pengguna."
           }
         ]
       },
