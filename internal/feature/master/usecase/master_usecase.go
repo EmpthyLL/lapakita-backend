@@ -15,18 +15,20 @@ import (
 )
 
 type MasterUsecase struct {
-	Repo         *repository.MasterRepository
-	MasterClient *client.MasterClient
-	RDB          *redis.Client
-	Mailer       *mailer.Mailer
+	Repo             *repository.MasterRepository
+	MasterClient     *client.MasterClient
+	RDB              *redis.Client
+	Mailer           *mailer.Mailer
+	ValuationUsecase *ValuationUsecase
 }
 
-func NewMasterUsecase(repo *repository.MasterRepository, masterClient *client.MasterClient, rdb *redis.Client, mailer *mailer.Mailer) *MasterUsecase {
+func NewMasterUsecase(repo *repository.MasterRepository, masterClient *client.MasterClient, rdb *redis.Client, mailer *mailer.Mailer, valuationUsecase *ValuationUsecase) *MasterUsecase {
 	return &MasterUsecase{
-		Repo:         repo,
-		MasterClient: masterClient,
-		RDB:          rdb,
-		Mailer:       mailer,
+		Repo:             repo,
+		MasterClient:     masterClient,
+		RDB:              rdb,
+		Mailer:           mailer,
+		ValuationUsecase: valuationUsecase,
 	}
 }
 

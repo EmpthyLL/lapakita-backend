@@ -199,3 +199,18 @@ func (h *MasterHandler) GetBusinessTypes(c *gin.Context) {
 	}
 	api.SuccessWithPagination(c, http.StatusOK, i18n.T(c, i18n.KeyBusinessTypeGetSuccess), data, meta)
 }
+
+func (h *MasterHandler) GetBusinessTypePresets(c *gin.Context) {
+	lang := api.GetLanguageFromHeader(c)
+	var req dto.GetBusinessTypePresetsRequest
+	if err := api.BindAndValidate(c, &req); err != nil {
+		api.ErrorWithFields(c, http.StatusBadRequest, i18n.T(c, i18n.KeyQueryInvalid), api.BindErrorFields(err))
+		return
+	}
+	data, meta, err := h.usecase.GetBusinessTypePresets(c.Request.Context(), lang, &req)
+	if err != nil {
+		api.Error(c, http.StatusInternalServerError, i18n.T(c, i18n.KeyBusinessTypeFailedToGet))
+		return
+	}
+	api.SuccessWithPagination(c, http.StatusOK, i18n.T(c, i18n.KeyBusinessTypeGetSuccess), data, meta)
+}

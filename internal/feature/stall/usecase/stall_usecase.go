@@ -95,12 +95,36 @@ func DaysUntilDate(dateValue string) int {
 	return int(deadline.Sub(today).Hours() / 24)
 }
 
+func calculateEventDurationDays(schedule *entity.EventSchedule) int {
+	if schedule == nil || schedule.StartDate == "" || schedule.EndDate == "" {
+		return 1
+	}
+	t1, err1 := time.Parse("2006-01-02", schedule.StartDate)
+	t2, err2 := time.Parse("2006-01-02", schedule.EndDate)
+	if err1 != nil || err2 != nil {
+		return 1
+	}
+	return int(t2.Sub(t1).Hours()/24) + 1
+}
+
 func MapToCompactResponse(s *entity.Stall) dto.CompactStallResponse {
-	areaStr := s.StreetAddress
-	if s.District != nil && *s.District != "" {
-		areaStr = *s.District
-	} else if s.Suburb != nil && *s.Suburb != "" {
-		areaStr = *s.Suburb
+	d := s.Detail
+	if d == nil {
+		d = &entity.StallDetail{}
+	}
+
+	areaStr := s.City
+	if d.District != nil && *d.District != "" {
+		areaStr = *d.District
+	} else if d.Suburb != nil && *d.Suburb != "" {
+		areaStr = *d.Suburb
+	} else if d.StreetAddress != "" {
+		areaStr = d.StreetAddress
+	}
+
+	imgURL := d.DisplayMedia.MainImage
+	if s.ThumbnailURL != nil && *s.ThumbnailURL != "" {
+		imgURL = *s.ThumbnailURL
 	}
 
 	locationSummary := dto.StallLocationSummary{
@@ -115,60 +139,81 @@ func MapToCompactResponse(s *entity.Stall) dto.CompactStallResponse {
 	base := dto.BaseStallResponse{
 		ID:                     api.EncodeResponse(s.ID),
 		Title:                  s.Title,
-		ImageURL:               s.DisplayMedia.MainImage,
+		ImageURL:               imgURL,
 		Location:               locationSummary,
 		PropertyType:           s.PropertyType,
 		Placement:              string(s.Placement),
 		CheapestPriceFormatted: priceFormatted,
 		CheapestPricePeriod:    periodKey,
+		SecurityDeposit:        s.SecurityDeposit,
+		AllowedPaymentCycles:   s.AllowedPaymentCycles,
 		Rating:                 s.RatingAvg,
 		ReviewCount:            s.ReviewCount,
 	}
 
+	buildOperatingHours := func() dto.StallOperatingHours {
+		oh := dto.StallOperatingHours{
+			Open:               "10:00",
+			Close:              "22:00",
+			Is24Hours:          false,
+			OperatingDays:      d.EventOperatingDays,
+			OperatingDaysCount: len(d.EventOperatingDays),
+		}
+		if d.OperatingHours != nil {
+			oh.Open = d.OperatingHours.OpeningTime
+			oh.Close = d.OperatingHours.ClosingTime
+			oh.Is24Hours = d.OperatingHours.Is24Hours
+		}
+		return oh
+	}
+
+	buildLeaseSummary := func() dto.StallLeaseSummary {
+		minMonths := 1
+		if d.MinimumLeaseMonths != nil {
+			minMonths = *d.MinimumLeaseMonths
+		}
+		return dto.StallLeaseSummary{
+			MinimumLeaseMonths: minMonths,
+			StartDateOptions:   d.StartDateOptions,
+		}
+	}
+
 	switch s.PermanenceType {
 	case entity.StallPermanenceSemi:
-		openTime, closeTime := "10:00", "22:00"
-		if s.OperatingHours != nil {
-			openTime = s.OperatingHours.OpeningTime
-			closeTime = s.OperatingHours.ClosingTime
-		}
-
 		res := dto.SemiPermanentStallResponse{
 			BaseStallResponse: base,
 			PermanenceType:    "semi-permanent",
+			SizeSqm:           utils.GetFloatVal(s.SizeSqm),
+			Lease:             buildLeaseSummary(),
+			OperatingHours:    buildOperatingHours(),
 		}
-		res.OperatingHours.Open = openTime
-		res.OperatingHours.Close = closeTime
 		return dto.CompactStallResponse{SemiPermanentStallResponse: &res}
 
 	case entity.StallPermanenceTemporary:
-		registrationDeadlineDays := 0
-		if s.EventSchedule != nil {
-			registrationDeadlineDays = DaysUntilDate(s.EventSchedule.RegistrationDeadline)
+		event := dto.StallEventSummary{
+			DurationDays: calculateEventDurationDays(d.EventSchedule),
 		}
-
-		durationDays := 1
-		if s.EventSchedule != nil && s.EventSchedule.StartDate != "" && s.EventSchedule.EndDate != "" {
-			t1, err1 := time.Parse("2006-01-02", s.EventSchedule.StartDate)
-			t2, err2 := time.Parse("2006-01-02", s.EventSchedule.EndDate)
-			if err1 == nil && err2 == nil {
-				durationDays = int(t2.Sub(t1).Hours()/24) + 1
-			}
+		if d.EventSchedule != nil {
+			event.StartDate = d.EventSchedule.StartDate
+			event.EndDate = d.EventSchedule.EndDate
+			event.DaysUntilEventStart = DaysUntilDate(d.EventSchedule.StartDate)
+			event.RegistrationDeadline = d.EventSchedule.RegistrationDeadline
+			event.RegistrationDeadlineDays = DaysUntilDate(d.EventSchedule.RegistrationDeadline)
+		}
+		if d.SlotInfo != nil {
+			event.TotalSlots = d.SlotInfo.TotalSlots
+			event.AvailableSlots = d.SlotInfo.AvailableSlots
 		}
 
 		res := dto.TemporaryStallResponse{
 			BaseStallResponse: base,
 			PermanenceType:    "temporary",
+			OperatingHours:    buildOperatingHours(),
+			Event:             event,
 		}
-		res.Event.RegistrationDeadlineDays = registrationDeadlineDays
-		res.Event.DurationDays = durationDays
 		return dto.CompactStallResponse{TemporaryStallResponse: &res}
 
 	default:
-		sqm := 0.0
-		if s.SizeSqm != nil {
-			sqm = *s.SizeSqm
-		}
 		floors := 1
 		if s.FloorLevel != nil {
 			floors = *s.FloorLevel
@@ -177,9 +222,12 @@ func MapToCompactResponse(s *entity.Stall) dto.CompactStallResponse {
 		res := dto.PermanentStallResponse{
 			BaseStallResponse: base,
 			PermanenceType:    "permanent",
+			Space: dto.StallSpace{
+				SizeSqm:    utils.GetFloatVal(s.SizeSqm),
+				FloorCount: floors,
+			},
+			Lease: buildLeaseSummary(),
 		}
-		res.Space.SizeSqm = sqm
-		res.Space.FloorCount = floors
 		return dto.CompactStallResponse{PermanentStallResponse: &res}
 	}
 }
@@ -188,9 +236,9 @@ func CalculateCheapestPrice(s *entity.Stall) (float64, string) {
 	minPrice := 0.0
 	period := "month"
 
-	if s.DailyRate != nil && *s.DailyRate > 0 {
-		minPrice = *s.DailyRate
-		period = "day"
+	if s.EventRate != nil && *s.EventRate > 0 {
+		minPrice = *s.EventRate
+		period = "event"
 	}
 	if s.MonthlyRate != nil && *s.MonthlyRate > 0 && (minPrice == 0 || *s.MonthlyRate < minPrice) {
 		minPrice = *s.MonthlyRate
@@ -213,6 +261,11 @@ func CalculateCheapestPrice(s *entity.Stall) (float64, string) {
 }
 
 func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailResponse {
+	d := s.Detail
+	if d == nil {
+		d = &entity.StallDetail{}
+	}
+
 	ownerSummary := dto.OwnerProfileSummary{
 		ID:          api.EncodeResponse(s.StallOwnerID),
 		Name:        "Unknown Owner",
@@ -238,55 +291,53 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 		ownerSummary.JoinedYear = fmt.Sprintf("%d", owner.CreatedAt.Year())
 	}
 
-	facilityImgs := make([]dto.FacilityImageDTO, 0, len(s.DisplayMedia.FacilityImages))
-	for idx, imgVal := range s.DisplayMedia.FacilityImages {
-		imgStr := imgVal.URL
-
+	facilityImgs := make([]dto.FacilityImageDTO, 0, len(d.DisplayMedia.FacilityImages))
+	for idx, imgVal := range d.DisplayMedia.FacilityImages {
 		facilityImgs = append(facilityImgs, dto.FacilityImageDTO{
 			ID:      fmt.Sprintf("img-%d", idx+1),
-			URL:     imgStr,
+			URL:     imgVal.URL,
 			Caption: fmt.Sprintf("Facility Image %d", idx+1),
 		})
 	}
 
 	virtualTour := ""
-	if s.DisplayMedia.VirtualTour360URL != nil {
-		virtualTour = *s.DisplayMedia.VirtualTour360URL
+	if d.DisplayMedia.VirtualTour360URL != nil {
+		virtualTour = *d.DisplayMedia.VirtualTour360URL
 	}
 
 	mediaDTO := dto.StallMediaDTO{
-		MainImage:         s.DisplayMedia.MainImage,
+		MainImage:         d.DisplayMedia.MainImage,
 		FacilityImages:    facilityImgs,
 		VirtualTour360URL: &virtualTour,
 	}
 
 	suburb := ""
-	if s.Suburb != nil {
-		suburb = *s.Suburb
+	if d.Suburb != nil {
+		suburb = *d.Suburb
 	}
 	district := ""
-	if s.District != nil {
-		district = *s.District
+	if d.District != nil {
+		district = *d.District
 	}
 	postalCode := ""
-	if s.PostalCode != nil {
-		postalCode = *s.PostalCode
+	if d.PostalCode != nil {
+		postalCode = *d.PostalCode
 	}
 	mapURL := ""
-	if s.MapURL != nil {
-		mapURL = *s.MapURL
+	if d.MapURL != nil {
+		mapURL = *d.MapURL
 	}
 	embeddedMapURL := ""
-	if s.EmbeddedMapURL != nil {
-		embeddedMapURL = *s.EmbeddedMapURL
+	if d.EmbeddedMapURL != nil {
+		embeddedMapURL = *d.EmbeddedMapURL
 	}
 
 	addressDTO := dto.StallAddressDTO{
-		Street:         s.StreetAddress,
+		Street:         d.StreetAddress,
 		Suburb:         suburb,
 		District:       district,
 		City:           s.City,
-		Country:        s.Country,
+		Country:        d.Country,
 		CountryCode:    s.CountryCode,
 		Province:       s.Province,
 		PostalCode:     postalCode,
@@ -294,8 +345,8 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 		EmbeddedMapURL: embeddedMapURL,
 	}
 
-	nearbyLandmarks := make([]dto.NearbyLandmarkDTO, 0, len(s.NearbyLandmarks))
-	for _, l := range s.NearbyLandmarks {
+	nearbyLandmarks := make([]dto.NearbyLandmarkDTO, 0, len(d.NearbyLandmarks))
+	for _, l := range d.NearbyLandmarks {
 		nearbyLandmarks = append(nearbyLandmarks, dto.NearbyLandmarkDTO{
 			CategoryValue: l.CategoryValue,
 			Name:          l.Name,
@@ -304,7 +355,7 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 	}
 
 	pricingDTO := dto.MultiPeriodPricing{
-		DailyRate:            s.DailyRate,
+		EventRate:            s.EventRate,
 		MonthlyRate:          s.MonthlyRate,
 		QuarterlyRate:        s.QuarterlyRate,
 		SemesterlyRate:       s.SemesterlyRate,
@@ -314,31 +365,36 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 	}
 
 	desc := ""
-	if s.Description != nil {
-		desc = *s.Description
+	if d.Description != nil {
+		desc = *d.Description
+	}
+	utilityTerms := ""
+	if d.UtilityTerms != nil {
+		utilityTerms = *d.UtilityTerms
 	}
 
-	utilityTerms := ""
-	if s.UtilityTerms != nil {
-		utilityTerms = *s.UtilityTerms
+	buildOperatingHoursDetail := func() dto.StallOperatingHoursDetail {
+		opHours := dto.StallOperatingHoursDetail{
+			OperatingDays:      d.EventOperatingDays,
+			OperatingDaysCount: len(d.EventOperatingDays),
+		}
+		if d.OperatingHours != nil {
+			opHours.OpeningTime = d.OperatingHours.OpeningTime
+			opHours.ClosingTime = d.OperatingHours.ClosingTime
+			opHours.Is24Hours = d.OperatingHours.Is24Hours
+		}
+		return opHours
 	}
 
 	switch s.PermanenceType {
 	case entity.StallPermanenceSemi:
 		parentComplex := ""
-		if s.ParentComplexName != nil {
-			parentComplex = *s.ParentComplexName
+		if d.ParentComplexName != nil {
+			parentComplex = *d.ParentComplexName
 		}
-		opHours := dto.StallOperatingHoursDetail{}
-		if s.OperatingHours != nil {
-			opHours.OpeningTime = s.OperatingHours.OpeningTime
-			opHours.ClosingTime = s.OperatingHours.ClosingTime
-			opHours.Is24Hours = s.OperatingHours.Is24Hours
-		}
-
 		minMonths := 1
-		if s.MinimumLeaseMonths != nil {
-			minMonths = *s.MinimumLeaseMonths
+		if d.MinimumLeaseMonths != nil {
+			minMonths = *d.MinimumLeaseMonths
 		}
 
 		res := dto.SemiPermanentStallDetail{
@@ -349,56 +405,41 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 			PropertyType:          s.PropertyType,
 			PropertyTypeValue:     s.PropertyType,
 			Placement:             string(s.Placement),
-			ElectricityCapacityVA: utils.GetIntVal(s.ElectricityCapacityVA),
+			ElectricityCapacityVA: utils.GetIntVal(d.ElectricityCapacityVA),
 			Address:               addressDTO,
 			NearbyLandmarks:       nearbyLandmarks,
 			Pricing:               pricingDTO,
-			FacilityValues:        s.FacilityValues,
-			HouseRules:            s.HouseRules,
+			FacilityValues:        d.FacilityValues,
+			HouseRules:            d.HouseRules,
 			Rating:                s.RatingAvg,
 			ReviewCount:           s.ReviewCount,
 			Owner:                 ownerSummary,
 			PermanenceType:        "semi-permanent",
 			ParentComplexName:     parentComplex,
-			OperatingHours:        opHours,
+			OperatingHours:        buildOperatingHoursDetail(),
 			LeaseRules: dto.PermanentLeaseRules{
 				MinimumLeaseMonths: minMonths,
-				StartDateOptions:   s.StartDateOptions,
+				StartDateOptions:   d.StartDateOptions,
 				UtilityTerms:       utilityTerms,
 			},
 		}
 		return dto.StallDetailResponse{SemiPermanentStallDetail: &res}
 
 	case entity.StallPermanenceTemporary:
-		eventMeta := dto.StallEventMeta{}
-
-		if s.EventSchedule != nil {
-			eventMeta.EventName = s.EventSchedule.EventName
-			eventMeta.EventStartDate = s.EventSchedule.StartDate
-			eventMeta.EventEndDate = s.EventSchedule.EndDate
-			eventMeta.RegistrationDeadlineDaysBefore = DaysUntilDate(s.EventSchedule.RegistrationDeadline)
+		eventMeta := dto.StallEventMeta{
+			DurationDays: calculateEventDurationDays(d.EventSchedule),
 		}
-		if s.SlotInfo != nil {
-			eventMeta.TotalSlots = s.SlotInfo.TotalSlots
-			eventMeta.AvailableSlots = s.SlotInfo.AvailableSlots
+		if d.EventSchedule != nil {
+			eventMeta.EventName = d.EventSchedule.EventName
+			eventMeta.EventStartDate = d.EventSchedule.StartDate
+			eventMeta.EventEndDate = d.EventSchedule.EndDate
+			eventMeta.DaysUntilEventStart = DaysUntilDate(d.EventSchedule.StartDate)
+			eventMeta.RegistrationDeadline = d.EventSchedule.RegistrationDeadline
+			eventMeta.RegistrationDeadlineDaysBefore = DaysUntilDate(d.EventSchedule.RegistrationDeadline)
 		}
-
-		minDays := 1
-		if s.MinimumLeaseDays != nil {
-			minDays = *s.MinimumLeaseDays
-		}
-
-		opDays := ""
-		if s.EventOperatingDays != nil {
-			opDays = string(*s.EventOperatingDays)
-		}
-		attReq := ""
-		if s.EventAttendanceReq != nil {
-			attReq = string(*s.EventAttendanceReq)
-		}
-		cancelPol := ""
-		if s.EventCancellationPolicy != nil {
-			cancelPol = string(*s.EventCancellationPolicy)
+		if d.SlotInfo != nil {
+			eventMeta.TotalSlots = d.SlotInfo.TotalSlots
+			eventMeta.AvailableSlots = d.SlotInfo.AvailableSlots
 		}
 
 		res := dto.TemporaryStallDetail{
@@ -409,32 +450,29 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 			PropertyType:          s.PropertyType,
 			PropertyTypeValue:     s.PropertyType,
 			Placement:             string(s.Placement),
-			ElectricityCapacityVA: utils.GetIntVal(s.ElectricityCapacityVA),
+			ElectricityCapacityVA: utils.GetIntVal(d.ElectricityCapacityVA),
 			Address:               addressDTO,
 			NearbyLandmarks:       nearbyLandmarks,
 			Pricing:               pricingDTO,
-			FacilityValues:        s.FacilityValues,
-			HouseRules:            s.HouseRules,
+			FacilityValues:        d.FacilityValues,
+			HouseRules:            d.HouseRules,
 			Rating:                s.RatingAvg,
 			ReviewCount:           s.ReviewCount,
 			Owner:                 ownerSummary,
 			PermanenceType:        "temporary",
+			OperatingHours:        buildOperatingHoursDetail(),
 			EventMeta:             eventMeta,
 			LeaseRules: dto.TemporaryLeaseRules{
-				MinimumLeaseDays:      minDays,
-				StartDateOptions:      s.StartDateOptions,
-				UtilityTerms:          utilityTerms,
-				OperatingDays:         opDays,
-				AttendanceRequirement: attReq,
-				CancellationPolicy:    cancelPol,
+				StartDateOptions: d.StartDateOptions,
+				UtilityTerms:     utilityTerms,
 			},
 		}
 		return dto.StallDetailResponse{TemporaryStallDetail: &res}
 
 	default:
 		minMonths := 1
-		if s.MinimumLeaseMonths != nil {
-			minMonths = *s.MinimumLeaseMonths
+		if d.MinimumLeaseMonths != nil {
+			minMonths = *d.MinimumLeaseMonths
 		}
 
 		res := dto.PermanentStallDetail{
@@ -445,28 +483,25 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 			PropertyType:          s.PropertyType,
 			PropertyTypeValue:     s.PropertyType,
 			Placement:             string(s.Placement),
-			ElectricityCapacityVA: utils.GetIntVal(s.ElectricityCapacityVA),
+			ElectricityCapacityVA: utils.GetIntVal(d.ElectricityCapacityVA),
 			Address:               addressDTO,
 			NearbyLandmarks:       nearbyLandmarks,
 			Pricing:               pricingDTO,
-			FacilityValues:        s.FacilityValues,
-			HouseRules:            s.HouseRules,
+			FacilityValues:        d.FacilityValues,
+			HouseRules:            d.HouseRules,
 			Rating:                s.RatingAvg,
 			ReviewCount:           s.ReviewCount,
 			Owner:                 ownerSummary,
 			PermanenceType:        "permanent",
 			SizeSqm:               utils.GetFloatVal(s.SizeSqm),
-			Dimensions: struct {
-				LengthMeters float64 `json:"lengthMeters"`
-				WidthMeters  float64 `json:"widthMeters"`
-			}{
-				LengthMeters: utils.GetFloatVal(s.LengthMeters),
-				WidthMeters:  utils.GetFloatVal(s.WidthMeters),
+			Dimensions: dto.StallDimensions{
+				LengthMeters: utils.GetFloatVal(d.LengthMeters),
+				WidthMeters:  utils.GetFloatVal(d.WidthMeters),
 			},
 			FloorLevel: utils.GetIntVal(s.FloorLevel),
 			LeaseRules: dto.PermanentLeaseRules{
 				MinimumLeaseMonths: minMonths,
-				StartDateOptions:   s.StartDateOptions,
+				StartDateOptions:   d.StartDateOptions,
 				UtilityTerms:       utilityTerms,
 			},
 		}

@@ -12,6 +12,7 @@ import (
 var MasterFeatureSet = wire.NewSet(
 	client.NewMasterClient,
 	repository.NewMasterRepository,
+	usecase.NewValuationUsecase,
 	usecase.NewMasterUsecase,
 	handler.NewMasterHandler,
 )

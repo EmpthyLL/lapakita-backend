@@ -1,7 +1,7 @@
 package dto
 
 type MultiPeriodPricing struct {
-	DailyRate            *float64 `json:"dailyRate,omitempty"`
+	EventRate            *float64 `json:"eventRate,omitempty"`
 	MonthlyRate          *float64 `json:"monthlyRate,omitempty"`
 	QuarterlyRate        *float64 `json:"quarterlyRate,omitempty"`
 	SemesterlyRate       *float64 `json:"semesterlyRate,omitempty"`
@@ -39,15 +39,20 @@ type StallDimensions struct {
 }
 
 type StallOperatingHoursDetail struct {
-	OpeningTime string `json:"openingTime"`
-	ClosingTime string `json:"closingTime"`
-	Is24Hours   bool   `json:"is24Hours"`
+	OpeningTime        string   `json:"openingTime"`
+	ClosingTime        string   `json:"closingTime"`
+	Is24Hours          bool     `json:"is24Hours"`
+	OperatingDays      []string `json:"operatingDays"`
+	OperatingDaysCount int      `json:"operatingDaysCount"`
 }
 
 type StallEventMeta struct {
-	EventName                      string `json:"eventName,omitempty"`
+	EventName                      string `json:"eventName"`
 	EventStartDate                 string `json:"eventStartDate"`
 	EventEndDate                   string `json:"eventEndDate"`
+	DurationDays                   int    `json:"durationDays"`
+	DaysUntilEventStart            int    `json:"daysUntilEventStart"`
+	RegistrationDeadline           string `json:"registrationDeadline"`
 	RegistrationDeadlineDaysBefore int    `json:"registrationDeadlineDaysBefore"`
 	TotalSlots                     int    `json:"totalSlots"`
 	AvailableSlots                 int    `json:"availableSlots"`
@@ -79,12 +84,8 @@ type PermanentLeaseRules struct {
 }
 
 type TemporaryLeaseRules struct {
-	MinimumLeaseDays      int      `json:"minimumLeaseDays"`
-	StartDateOptions      []string `json:"startDateOptions"`
-	UtilityTerms          string   `json:"utilityTerms"`
-	OperatingDays         string   `json:"operatingDays"`
-	AttendanceRequirement string   `json:"attendanceRequirement"`
-	CancellationPolicy    string   `json:"cancellationPolicy"`
+	StartDateOptions []string `json:"startDateOptions"`
+	UtilityTerms     string   `json:"utilityTerms"`
 }
 
 type PermanentStallDetail struct {
@@ -154,7 +155,8 @@ type TemporaryStallDetail struct {
 	ReviewCount           int                 `json:"reviewCount"`
 	Owner                 OwnerProfileSummary `json:"owner"`
 
-	PermanenceType string              `json:"permanenceType"` // "temporary"
-	EventMeta      StallEventMeta      `json:"eventMeta"`
-	LeaseRules     TemporaryLeaseRules `json:"leaseRules"`
+	PermanenceType string                    `json:"permanenceType"` // "temporary"
+	OperatingHours StallOperatingHoursDetail `json:"operatingHours"`
+	EventMeta      StallEventMeta            `json:"eventMeta"`
+	LeaseRules     TemporaryLeaseRules       `json:"leaseRules"`
 }

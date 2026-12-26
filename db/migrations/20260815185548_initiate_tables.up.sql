@@ -118,6 +118,9 @@ CREATE TABLE stall_valuation_presets (
     preset_key VARCHAR(64) NOT NULL,
     label VARCHAR(255) NOT NULL,
 
+    -- Kolom induk: ['permanent'], ['semi-permanent'], ['temporary'], atau kombinasi ketiganya
+    applicable_permanence_types JSONB NOT NULL DEFAULT '["permanent", "semi-permanent", "temporary"]'::jsonb,
+
     min_distance_km NUMERIC(6, 2) DEFAULT NULL,
     max_distance_km NUMERIC(6, 2) DEFAULT NULL,
 
@@ -133,8 +136,8 @@ CREATE TABLE stall_valuation_presets (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_stall_valuation_presets_lookup
-    ON stall_valuation_presets (preset_category, preset_key, is_active);
+CREATE INDEX idx_stall_valuation_presets_lookup ON stall_valuation_presets (preset_category, preset_key, is_active);
+CREATE INDEX idx_stall_valuation_presets_permanence ON stall_valuation_presets USING gin (applicable_permanence_types);
 
 CREATE TABLE businesses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

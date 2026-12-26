@@ -107,6 +107,7 @@ func NewServer(cfg *config.Config, logger *logger.Logger, h *Handlers, jwtServic
 		businessTypeGroup := apiGroup.Group("/business-types")
 		{
 			businessTypeGroup.GET("", h.MasterHandler.GetBusinessTypes)
+			businessTypeGroup.GET("/presets", h.MasterHandler.GetBusinessTypePresets)
 		}
 
 		// ---------------------------------------------------------------------

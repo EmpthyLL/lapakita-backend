@@ -516,7 +516,7 @@ FROM new_stall;
 
 
 -- ==============================================================================
--- 2. SEMI-PERMANENT STALLS (15 Data)
+-- 2. SEMI-PERMANENT STALLS (15 Data — dengan event_operating_days lengkap)
 -- ==============================================================================
 
 -- 2.1 Semi-Permanent: Island Mall Pondok Indah Mall 2
@@ -537,13 +537,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot island premium di lantai 2 Pondok Indah Mall 2 Jakarta Selatan. Target pasar pengunjung segmen menengah ke atas.',
     3500, 'Pondok Indah Mall 2', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Metro Pondok Indah, Lt. 2', 'Pondok Pinang', 'Kebayoran Lama', 'Indonesia', '12310',
     'https://maps.google.com/?q=-6.2651,106.7841', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "office", "name": "Pondok Indah Office Tower", "distanceKm": 0.2}]'::jsonb,
@@ -571,13 +572,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter siap pakai di pusat kuliner Foodcourt Mall Ciputra Semarang. Lalu lintas pengunjung padat di pusat Simpang Lima.',
     3500, 'Mall Ciputra Semarang', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Simpang Lima No. 1, Lt. 2', 'Pekunden', 'Semarang Tengah', 'Indonesia', '50134',
     'https://maps.google.com/?q=-6.9901,110.4231', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "culinary-center", "name": "Lapangan Simpang Lima", "distanceKm": 0.0}]'::jsonb,
@@ -605,13 +607,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot usaha di dalam gate stasiun KRL Tebet. Arus ribuan penumpang komuter Jabodetabek jam berangkat dan pulang kerja.',
     2200, 'Stasiun KRL Tebet', '{"opening_time": "05:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Stasiun KRL Tebet, Hall Utama B-03', 'Tebet Timur', 'Tebet', 'Indonesia', '12820',
     'https://maps.google.com/?q=-6.2261,106.8581', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "transit-station", "name": "Stasiun KRL Tebet", "distanceKm": 0.0}]'::jsonb,
@@ -639,13 +642,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth island di area Ground Floor Supermal Karawaci dekat Timezone. Lalu lintas ramai anak muda dan keluarga.',
     2200, 'Supermal Karawaci', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Boulevard Diponegoro No. 105, GF-12', 'Bencongan', 'Kelapa Dua', 'Indonesia', '15810',
     'https://maps.google.com/?q=-6.2281,106.6081', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "campus", "name": "Universitas Pelita Harapan (UPH)", "distanceKm": 0.5}]'::jsonb,
@@ -655,7 +659,7 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.5 Semi-Permanent: Stand Kantin Kampus ITB Ganesha
+-- 2.5 Semi-Permanent: Stand Kantin Kampus ITB Ganesha (Senin–Sabtu)
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
@@ -673,13 +677,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kios makanan di area Kantin Barat ITB Ganesha. Konsumen pasti ribuan mahasiswa, dosen, dan karyawan kampus.',
     2200, 'Kantin Barat ITB', '{"opening_time": "07:00", "closing_time": "18:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat"]'::jsonb,
     'Jl. Ganesha No. 10, Kantin Barat Stand 05', 'Lebak Siliwangi', 'Coblong', 'Indonesia', '40132',
     'https://maps.google.com/?q=-6.8912,107.6101', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "campus", "name": "Institut Teknologi Bandung", "distanceKm": 0.0}]'::jsonb,
@@ -707,13 +712,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kios island strategis di atrium Mal Bali Galeria Simpang Siur Kuta. Ramai wisatawan dan keluarga Bali.',
     2200, 'Mal Bali Galeria', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. By Pass Ngurah Rai, GF Koridor Utama', 'Kuta', 'Kuta', 'Indonesia', '80361',
     'https://maps.google.com/?q=-8.7181,115.1821', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "culinary-center", "name": "Patung Simpang Dewa Ruci", "distanceKm": 0.1}]'::jsonb,
@@ -741,13 +747,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner siap pakai di Foodcourt Delta Plaza Surabaya. Pengunjung keluarga dan pelajar stabil.',
     3500, 'Plaza Surabaya (Delta)', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Pemuda No. 33-37, Lt. 3', 'Embong Kaliasin', 'Genteng', 'Indonesia', '60271',
     'https://maps.google.com/?q=-7.2651,112.7482', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "transit-station", "name": "Stasiun Surabaya Gubeng", "distanceKm": 0.4}]'::jsonb,
@@ -775,13 +782,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kios komersial unik di Rest Area Pabrik Gula Banjaratma Tol Pejagan-Pemalang. Ikonik dan sangat diminati pemudik / pelancong.',
     2200, 'Rest Area KM 260B Banjaratma', '{"opening_time": "00:00", "closing_time": "23:59", "is_24_hours": true}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Rest Area KM 260B Tol Pejagan-Pemalang, Stand A-15', 'Banjaratma', 'Bulakamba', 'Indonesia', '52253',
     'https://maps.google.com/?q=-6.8821,108.9621', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "culinary-center", "name": "Bangunan Cagar Budaya Pabrik Gula", "distanceKm": 0.0}]'::jsonb,
@@ -809,13 +817,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth island modern di lantai 1 Palembang Icon Mall dekat danau. Mall paling hits di Palembang.',
     2200, 'Palembang Icon Mall', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. POM IX, Lt. 1 Kiosk 08', 'Lorok Pakjo', 'Ilir Barat I', 'Indonesia', '30137',
     'https://maps.google.com/?q=-2.9812,104.7521', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "office", "name": "Stadion Bumi Sriwijaya", "distanceKm": 0.2}]'::jsonb,
@@ -843,13 +852,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner di area Foodcourt MOG Malang. Dekat Stadion Gajayana, ramai pengunjung anak muda dan keluarga.',
     3500, 'Mall Olympic Garden (MOG)', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Kawi No. 24, Lt. 3 FC-06', 'Kauman', 'Klojen', 'Indonesia', '65119',
     'https://maps.google.com/?q=-7.9781,112.6251', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "culinary-center", "name": "Stadion Gajayana Malang", "distanceKm": 0.1}]'::jsonb,
@@ -877,13 +887,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Lapak island di Ground Floor Mall Centre Point Medan dekat pintu masuk stasiun kereta bandara.',
     2200, 'Centre Point Mall Medan', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Jawa No. 8, GF Kiosk 12', 'Ganggawa', 'Medan Timur', 'Indonesia', '20136',
     'https://maps.google.com/?q=3.5912,98.6812', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "transit-station", "name": "Stasiun Kereta Bandara Medan", "distanceKm": 0.1}]'::jsonb,
@@ -911,13 +922,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot usaha di area concourse stasiun MRT Blok M. Terhubung langsung ke Blok M Plaza.',
     3500, 'Stasiun MRT Blok M BCA', '{"opening_time": "06:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Stasiun MRT Blok M Area Concourse A-01', 'Kramat Pela', 'Kebayoran Baru', 'Indonesia', '12130',
     'https://maps.google.com/?q=-6.2442,106.7981', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "transit-station", "name": "Stasiun MRT Blok M", "distanceKm": 0.0}]'::jsonb,
@@ -945,13 +957,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner siap pakai di Foodcourt Botani Square Bogor dekat Tugu Kujang. Sangat ramai pelajar & mahasiswa IPB.',
     3500, 'Botani Square Mall', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Pajajaran No. 69, Lt. 2 FC-10', 'Tegallega', 'Bogor Tengah', 'Indonesia', '16127',
     'https://maps.google.com/?q=-6.6012,106.8081', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "campus", "name": "IPB Kampus Baranangsiang", "distanceKm": 0.2}]'::jsonb,
@@ -979,13 +992,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth island terbuka di area hijau Ciwalk Bandung. Suasana sejuk dan nyaman bagi wisatawan belanja.',
     2200, 'Cihampelas Walk (Ciwalk)', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Cihampelas No. 160, Area Broadway', 'Cipaganti', 'Coblong', 'Indonesia', '40131',
     'https://maps.google.com/?q=-6.8951,107.6042', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "culinary-center", "name": "Kawasan Wisata Belanja Cihampelas", "distanceKm": 0.0}]'::jsonb,
@@ -1013,13 +1027,14 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours,
+    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner di Foodtown Solo Paragon Lifestyle Mall. Mall teramai di kota Surakarta.',
     3500, 'Solo Paragon Lifestyle Mall', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Yosodipuro No. 133, Lt. 1', 'Mangkubumen', 'Banjarsari', 'Indonesia', '57139',
     'https://maps.google.com/?q=-7.5612,110.8121', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "office", "name": "Stasiun Solo Balapan", "distanceKm": 1.2}]'::jsonb,
@@ -1059,7 +1074,7 @@ INSERT INTO stall_details (
     id,
     'Booth distro & fashion apparel pada event clothing terbesar JakCloth di Parkir Timur Senayan.',
     1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "JakCloth Year End Sale 2026", "start_date": "2026-12-23", "end_date": "2026-12-28", "registration_deadline": "2026-12-10"}'::jsonb,
+    '{"event_name": "JakCloth Year End Sale 2027", "start_date": "2027-12-23", "end_date": "2027-12-28", "registration_deadline": "2027-12-10"}'::jsonb,
     '{"total_slots": 100, "available_slots": 22}'::jsonb,
     'GBK Parkir Timur Senayan, Area Distro C-12', 'Gelora', 'Tanah Abang', 'Indonesia', '10270',
     'https://maps.google.com/?q=-6.2182,106.8021', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1075,7 +1090,7 @@ WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, event_rate, monthly_rate, security_deposit,
+        allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -1083,7 +1098,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
         'food-truck-spot', 'temporary', 'outdoor',
         'Tangerang Selatan', 'Banten', 'ID', -6.28420000, 106.72810000,
-        '["event", "month"]'::jsonb, 1750000.00, 3200000.00, 500000.00,
+        '["event"]'::jsonb, 1750000.00, 500000.00,
         4.8, 19, TRUE
     ) RETURNING id
 )
@@ -1095,7 +1110,7 @@ INSERT INTO stall_details (
     id,
     'Spot parkir food truck di halaman outdoor Bintaro Jaya Xchange Mall. Ramai keluarga & anak muda saat akhir pekan.',
     2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "BXC Outdoor Food Fest", "start_date": "2026-11-01", "end_date": "2026-12-31", "registration_deadline": "2026-10-20"}'::jsonb,
+    '{"event_name": "BXC Outdoor Food Fest", "start_date": "2027-11-01", "end_date": "2027-12-31", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 10, "available_slots": 3}'::jsonb,
     'Bintaro Jaya Xchange Mall Parkir Barat FT-04', 'Pondok Jaya', 'Pondok Aren', 'Indonesia', '15220',
     'https://maps.google.com/?q=-6.2842,106.7281', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1131,7 +1146,7 @@ INSERT INTO stall_details (
     id,
     'Booth pameran bazaar pada event Surabaya Shopping Festival di Atrium Utama Grand City.',
     1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "Surabaya Shopping Fest 2026", "start_date": "2026-11-10", "end_date": "2026-11-15", "registration_deadline": "2026-10-30"}'::jsonb,
+    '{"event_name": "Surabaya Shopping Fest 2027", "start_date": "2027-11-10", "end_date": "2027-11-15", "registration_deadline": "2027-10-30"}'::jsonb,
     '{"total_slots": 40, "available_slots": 9}'::jsonb,
     'Grand City Surabaya, Atrium Utama Stand 18', 'Ketabang', 'Genteng', 'Indonesia', '60272',
     'https://maps.google.com/?q=-7.2612,112.7481', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1167,7 +1182,7 @@ INSERT INTO stall_details (
     id,
     'Lapak mingguan Car Free Day Jalan Slamet Riyadi Solo terpanjang di Indonesia. Pengunjung ribuan masyarakat berolahraga.',
     900, '["sun"]'::jsonb,
-    '{"event_name": "Sunday CFD Slamet Riyadi Fest", "start_date": "2026-10-04", "end_date": "2026-12-27", "registration_deadline": "2026-09-28"}'::jsonb,
+    '{"event_name": "Sunday CFD Slamet Riyadi Fest", "start_date": "2027-10-04", "end_date": "2027-12-27", "registration_deadline": "2027-09-28"}'::jsonb,
     '{"total_slots": 60, "available_slots": 18}'::jsonb,
     'Jl. Slamet Riyadi (Depan Sriwedari) Plot 24', 'Sriwedari', 'Laweyan', 'Indonesia', '57141',
     'https://maps.google.com/?q=-7.5682,110.8121', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1183,7 +1198,7 @@ WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, event_rate, monthly_rate, security_deposit,
+        allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -1191,7 +1206,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
         'food-truck-spot', 'temporary', 'outdoor',
         'Bogor', 'Jawa Barat', 'ID', -6.55820000, 106.72810000,
-        '["event", "month"]'::jsonb, 750000.00, 2200000.00, 300000.00,
+        '["event"]'::jsonb, 750000.00, 300000.00,
         4.8, 16, TRUE
     ) RETURNING id
 )
@@ -1203,7 +1218,7 @@ INSERT INTO stall_details (
     id,
     'Spot outdoor khusus parkir food truck di area Lapangan Gymnasium Kampus IPB Dramaga Bogor.',
     2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "IPB Student Food Carnival", "start_date": "2026-10-10", "end_date": "2026-11-10", "registration_deadline": "2026-09-30"}'::jsonb,
+    '{"event_name": "IPB Student Food Carnival", "start_date": "2027-10-10", "end_date": "2027-11-10", "registration_deadline": "2027-09-30"}'::jsonb,
     '{"total_slots": 15, "available_slots": 4}'::jsonb,
     'Jl. Raya Dramaga Kampus IPB, Area Gym FT-03', 'Dramaga', 'Dramaga', 'Indonesia', '16680',
     'https://maps.google.com/?q=-6.5582,106.7281', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1239,7 +1254,7 @@ INSERT INTO stall_details (
     id,
     'Booth bazaar temporary pada ajang Pesta Kesenian Bali (PKB) di Art Center Denpasar. Ribuan pengunjung lokal & wisatawan.',
     1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "Pesta Kesenian Bali 2026", "start_date": "2026-11-15", "end_date": "2026-12-15", "registration_deadline": "2026-11-01"}'::jsonb,
+    '{"event_name": "Pesta Kesenian Bali 2027", "start_date": "2027-11-15", "end_date": "2027-12-15", "registration_deadline": "2027-11-01"}'::jsonb,
     '{"total_slots": 50, "available_slots": 10}'::jsonb,
     'Jl. Nusa Indah, Taman Budaya Art Center Stand 12', 'Sumerta Kelod', 'Denpasar Timur', 'Indonesia', '80239',
     'https://maps.google.com/?q=-8.6582,115.2381', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1275,7 +1290,7 @@ INSERT INTO stall_details (
     id,
     'Spot kuliner temporary di pelataran Anjungan Pantai Losari Makassar saat festival kuliner nusantara.',
     1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "Makassar Culinary Expo 2026", "start_date": "2026-10-18", "end_date": "2026-10-22", "registration_deadline": "2026-10-05"}'::jsonb,
+    '{"event_name": "Makassar Culinary Expo 2027", "start_date": "2027-10-18", "end_date": "2027-10-22", "registration_deadline": "2027-10-05"}'::jsonb,
     '{"total_slots": 40, "available_slots": 8}'::jsonb,
     'Anjungan Pantai Losari, Stand B-05', 'Maddini', 'Ujung Pandang', 'Indonesia', '90111',
     'https://maps.google.com/?q=-5.1382,119.4081', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1311,7 +1326,7 @@ INSERT INTO stall_details (
     id,
     'Stand pop-up pada event Pasar Malam Kayutangan Heritage Malang. Kawasan wisata arsitektur kolonial favorit anak muda.',
     1300, '["sat","sun"]'::jsonb,
-    '{"event_name": "Kayutangan Heritage Night Market", "start_date": "2026-10-02", "end_date": "2026-11-02", "registration_deadline": "2026-09-22"}'::jsonb,
+    '{"event_name": "Kayutangan Heritage Night Market", "start_date": "2027-10-02", "end_date": "2027-11-02", "registration_deadline": "2027-09-22"}'::jsonb,
     '{"total_slots": 30, "available_slots": 6}'::jsonb,
     'Jl. Basuki Rahmat (Kayutangan), Stand 14', 'Kauman', 'Klojen', 'Indonesia', '65119',
     'https://maps.google.com/?q=-7.9812,112.6321', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1347,7 +1362,7 @@ INSERT INTO stall_details (
     id,
     'Booth bazaar kuliner nusantara pada event tahunan Kuliner Kampoeng Woenig di Mall Kelapa Gading.',
     2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "Kampoeng Woenig MKG 2026", "start_date": "2026-10-20", "end_date": "2026-11-05", "registration_deadline": "2026-10-05"}'::jsonb,
+    '{"event_name": "Kampoeng Woenig MKG 2027", "start_date": "2027-10-20", "end_date": "2027-11-05", "registration_deadline": "2027-10-05"}'::jsonb,
     '{"total_slots": 45, "available_slots": 11}'::jsonb,
     'Mall Kelapa Gading La Piazza, Stand K-08', 'Kelapa Gading Timur', 'Kelapa Gading', 'Indonesia', '14240',
     'https://maps.google.com/?q=-6.1571,106.9071', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1383,7 +1398,7 @@ INSERT INTO stall_details (
     id,
     'Kavling outdoor food truck di pelataran ICE BSD saat konser musik k-pop & pameran otomotif nasional.',
     3500, '["thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "ICE BSD Mega Concerts 2026", "start_date": "2026-11-12", "end_date": "2026-11-15", "registration_deadline": "2026-10-25"}'::jsonb,
+    '{"event_name": "ICE BSD Mega Concerts 2027", "start_date": "2027-11-12", "end_date": "2027-11-15", "registration_deadline": "2027-10-25"}'::jsonb,
     '{"total_slots": 20, "available_slots": 5}'::jsonb,
     'Indonesia Convention Exhibition (ICE) BSD, Courtyard 02', 'Pagedangan', 'Pagedangan', 'Indonesia', '15339',
     'https://maps.google.com/?q=-6.3012,106.6381', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1419,7 +1434,7 @@ INSERT INTO stall_details (
     id,
     'Spot lapak mingguan CFD Dago depan Taman Cikapayang Bandung. Sangat pas untuk produk minuman dingin, roti, atau jus.',
     900, '["sun"]'::jsonb,
-    '{"event_name": "Sunday CFD Cikapayang Fest", "start_date": "2026-10-04", "end_date": "2026-12-27", "registration_deadline": "2026-09-28"}'::jsonb,
+    '{"event_name": "Sunday CFD Cikapayang Fest", "start_date": "2027-10-04", "end_date": "2027-12-27", "registration_deadline": "2027-09-28"}'::jsonb,
     '{"total_slots": 40, "available_slots": 10}'::jsonb,
     'Taman Cikapayang Dago Plot A-08', 'Lebak Siliwangi', 'Coblong', 'Indonesia', '40132',
     'https://maps.google.com/?q=-6.8991,107.6101', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1455,7 +1470,7 @@ INSERT INTO stall_details (
     id,
     'Spot bazaar festival budaya Sekaten di Alun-Alun Utara Yogyakarta. Sangat dipadati pengunjung malam hari.',
     1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "Sekaten Festival Jogja 2026", "start_date": "2026-10-10", "end_date": "2026-10-25", "registration_deadline": "2026-09-30"}'::jsonb,
+    '{"event_name": "Sekaten Festival Jogja 2027", "start_date": "2027-10-10", "end_date": "2027-10-25", "registration_deadline": "2027-09-30"}'::jsonb,
     '{"total_slots": 70, "available_slots": 15}'::jsonb,
     'Alun-Alun Utara Yogyakarta, Plot A-21', 'Prawirodirjan', 'Gondomanan', 'Indonesia', '55121',
     'https://maps.google.com/?q=-7.8012,110.3651', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1491,7 +1506,7 @@ INSERT INTO stall_details (
     id,
     'Booth bazaar indoor berkelas di Atrium Mall Taman Anggrek. Dekat ice rink, traffic ramai sepanjang hari.',
     2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "Taman Anggrek Culinary Fest 2026", "start_date": "2026-11-01", "end_date": "2026-11-08", "registration_deadline": "2026-10-20"}'::jsonb,
+    '{"event_name": "Taman Anggrek Culinary Fest 2027", "start_date": "2027-11-01", "end_date": "2027-11-08", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 35, "available_slots": 7}'::jsonb,
     'Mall Taman Anggrek Lt. Ground Atrium Stand 05', 'Tanjung Duren Selatan', 'Grogol Petamburan', 'Indonesia', '11470',
     'https://maps.google.com/?q=-6.1782,106.7921', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1527,7 +1542,7 @@ INSERT INTO stall_details (
     id,
     'Booth bazaar temporer pada acara pesta laut wisata Pantai Teluk Penyu Cilacap.',
     1300, '["thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "Pesta Laut Teluk Penyu 2026", "start_date": "2026-10-15", "end_date": "2026-10-18", "registration_deadline": "2026-10-01"}'::jsonb,
+    '{"event_name": "Pesta Laut Teluk Penyu 2027", "start_date": "2027-10-15", "end_date": "2027-10-18", "registration_deadline": "2027-10-01"}'::jsonb,
     '{"total_slots": 30, "available_slots": 8}'::jsonb,
     'Area Pantai Teluk Penyu, Stand C-04', 'Cilacap', 'Cilacap Selatan', 'Indonesia', '53211',
     'https://maps.google.com/?q=-7.7382,109.0121', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1563,7 +1578,7 @@ INSERT INTO stall_details (
     id,
     'Stand bazaar malam hari di pelataran Benteng Kuto Besak (BKB) dengan pemandangan Jembatan Ampera.',
     1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
-    '{"event_name": "BKB Ampera Night Market 2026", "start_date": "2026-11-01", "end_date": "2026-11-30", "registration_deadline": "2026-10-20"}'::jsonb,
+    '{"event_name": "BKB Ampera Night Market 2027", "start_date": "2027-11-01", "end_date": "2027-11-30", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 40, "available_slots": 12}'::jsonb,
     'Pelataran BKB Palembang, Stand A-10', '19 Ilir', 'Bukit Kecil', 'Indonesia', '30113',
     'https://maps.google.com/?q=-2.9912,104.7612', 'https://www.google.com/maps/embed?pb=!1m18...',

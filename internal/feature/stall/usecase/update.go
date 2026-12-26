@@ -25,62 +25,81 @@ func (u *StallUsecase) Update(ctx context.Context, ownerID uuid.UUID, req dto.Up
 	if stall.StallOwnerID != ownerID {
 		return dto.StallDetailResponse{}, errors.New("unauthorized stall update")
 	}
+	if stall.Detail == nil {
+		stall.Detail = &entity.StallDetail{StallID: stall.ID}
+	}
+
 	stall.Title = req.Title
-	stall.Description = req.Description
 	stall.PropertyType = req.PropertyType
 	stall.PermanenceType = entity.StallPermanenceType(req.PermanenceType)
 	stall.Placement = entity.StallPlacementType(req.Placement)
 	stall.SizeSqm = req.SizeSqm
-	stall.LengthMeters = req.LengthMeters
-	stall.WidthMeters = req.WidthMeters
 	stall.FloorLevel = req.FloorLevel
-	stall.ElectricityCapacityVA = req.ElectricityCapacityVA
-	stall.ParentComplexName = req.ParentComplexName
-	stall.StreetAddress = req.StreetAddress
-	stall.Suburb = req.Suburb
-	stall.District = req.District
 	stall.City = req.City
 	stall.Province = req.Province
-	stall.PostalCode = req.PostalCode
+	if req.CountryCode != "" {
+		stall.CountryCode = req.CountryCode
+	}
 	stall.Latitude = req.Latitude
 	stall.Longitude = req.Longitude
-	stall.MapURL = req.MapURL
-	stall.EmbeddedMapURL = req.EmbeddedMapURL
 	stall.AllowedPaymentCycles = req.AllowedPaymentCycles
-	stall.DailyRate = req.DailyRate
+	stall.EventRate = req.EventRate
 	stall.MonthlyRate = req.MonthlyRate
 	stall.QuarterlyRate = req.QuarterlyRate
 	stall.SemesterlyRate = req.SemesterlyRate
 	stall.YearlyRate = req.YearlyRate
 	stall.SecurityDeposit = req.SecurityDeposit
-	stall.MinimumLeaseMonths = req.MinimumLeaseMonths
-	stall.MinimumLeaseDays = req.MinimumLeaseDays
-	stall.StartDateOptions = req.StartDateOptions
-	stall.UtilityTerms = req.UtilityTerms
-	stall.FacilityValues = req.FacilityValues
-	stall.AllowedBusinessTypeIDs = req.AllowedBusinessTypeIDs
-	stall.HouseRules = req.HouseRules
 	stall.IsPublished = req.IsPublished
 	stall.UpdatedAt = time.Now()
+
+	d := stall.Detail
+	d.Description = req.Description
+	d.LengthMeters = req.LengthMeters
+	d.WidthMeters = req.WidthMeters
+	d.ElectricityCapacityVA = req.ElectricityCapacityVA
+	d.ParentComplexName = req.ParentComplexName
+	d.StreetAddress = req.StreetAddress
+	d.Suburb = req.Suburb
+	d.District = req.District
+	if req.Country != "" {
+		d.Country = req.Country
+	}
+	d.PostalCode = req.PostalCode
+	d.MapURL = req.MapURL
+	d.EmbeddedMapURL = req.EmbeddedMapURL
+	d.MinimumLeaseMonths = req.MinimumLeaseMonths
+	d.StartDateOptions = req.StartDateOptions
+	d.UtilityTerms = req.UtilityTerms
+	d.FacilityValues = req.FacilityValues
+	d.AllowedBusinessTypeIDs = req.AllowedBusinessTypeIDs
+	d.HouseRules = req.HouseRules
+	d.EventOperatingDays = req.EventOperatingDays
+	d.UpdatedAt = time.Now()
+
 	if len(req.NearbyLandmarks) > 0 {
 		landmarks := make(entity.NearbyLandmarkArray, 0, len(req.NearbyLandmarks))
 		for _, lm := range req.NearbyLandmarks {
 			landmarks = append(landmarks, entity.NearbyLandmarkItem{Name: lm, DistanceKm: 0.5, CategoryValue: "general"})
 		}
-		stall.NearbyLandmarks = landmarks
+		d.NearbyLandmarks = landmarks
 	}
 	if req.DisplayMedia.MainImage != "" || len(req.DisplayMedia.FacilityImages) > 0 {
-		stall.DisplayMedia, err = ProcessDisplayMedia(ctx, u.SeaweedFS, req.DisplayMedia)
+		d.DisplayMedia, err = ProcessDisplayMedia(ctx, u.SeaweedFS, req.DisplayMedia)
 		if err != nil {
 			return dto.StallDetailResponse{}, err
+		}
+		if d.DisplayMedia.MainImage != "" {
+			thumb := d.DisplayMedia.MainImage
+			stall.ThumbnailURL = &thumb
 		}
 	}
 	if len(req.LegalDocuments) > 0 {
-		stall.LegalDocuments, err = ProcessLegalDocs(ctx, u.SeaweedFS, req.LegalDocuments)
+		d.LegalDocuments, err = ProcessLegalDocs(ctx, u.SeaweedFS, req.LegalDocuments)
 		if err != nil {
 			return dto.StallDetailResponse{}, err
 		}
 	}
+
 	if err := u.StallRepository.Update(ctx, stall); err != nil {
 		return dto.StallDetailResponse{}, err
 	}

@@ -87,3 +87,15 @@ func (r *MasterRepository) GetBusinessTypes(ctx context.Context, lang string, re
 	}
 	return businessTypes, meta, nil
 }
+
+func (r *MasterRepository) GetActiveValuationPresets(ctx context.Context) ([]entity.StallValuationPreset, error) {
+	var presets []entity.StallValuationPreset
+	err := r.db.WithContext(ctx).
+		Where("is_active = TRUE").
+		Order("preset_category ASC, preset_key ASC, COALESCE(min_distance_km, 0) ASC").
+		Find(&presets).Error
+	if err != nil {
+		return nil, err
+	}
+	return presets, nil
+}
