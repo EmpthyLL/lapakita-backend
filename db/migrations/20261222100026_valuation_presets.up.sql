@@ -27,56 +27,44 @@ INSERT INTO stall_valuation_presets (
 -- =============================================================================
 -- 2. PROPERTY TYPE (11) — Terikat ke permanence induknya
 -- =============================================================================
--- Permanent
-(gen_random_uuid(), 'property_type', 'shophouse',               'Shophouse / Standalone Store',         '["permanent"]'::jsonb,      NULL, NULL, 'flat', 2500000, 3500000, 5000000, '[]'::jsonb),
-(gen_random_uuid(), 'property_type', 'garage-driveway',         'Garage & Front Yard Space',            '["permanent"]'::jsonb,      NULL, NULL, 'flat', 1000000, 1500000, 2200000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'shophouse',               'Shophouse / Standalone Store',         '["permanent"]'::jsonb,                   NULL, NULL, 'flat', 2500000, 3500000, 5000000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'garage-driveway',         'Garage & Front Yard Space',            '["permanent"]'::jsonb,                   NULL, NULL, 'flat', 1000000, 1500000, 2200000, '[]'::jsonb),
 (gen_random_uuid(), 'property_type', 'street-kiosk',            'Standalone Kiosk / Container',         '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'flat',  800000, 1200000, 1800000, '[]'::jsonb),
--- Semi-Permanent
-(gen_random_uuid(), 'property_type', 'mall-shop',               'Enclosed Mall Shop',                   '["semi-permanent"]'::jsonb, NULL, NULL, 'flat', 3000000, 4500000, 7000000, '[]'::jsonb),
-(gen_random_uuid(), 'property_type', 'mall-island',             'Mall Island / Corridor Booth',         '["semi-permanent"]'::jsonb, NULL, NULL, 'flat', 1500000, 2200000, 3200000, '[]'::jsonb),
-(gen_random_uuid(), 'property_type', 'traditional-market-shop', 'Traditional Market Shop (Kios Pasar)', '["semi-permanent"]'::jsonb, NULL, NULL, 'flat',  700000, 1100000, 1600000, '[]'::jsonb),
-(gen_random_uuid(), 'property_type', 'open-market-stall',       'Open Market Counter (Los Pasar)',      '["semi-permanent"]'::jsonb, NULL, NULL, 'flat',  400000,  650000,  950000, '[]'::jsonb),
-(gen_random_uuid(), 'property_type', 'food-court-counter',      'Food Court Counter',                   '["semi-permanent"]'::jsonb, NULL, NULL, 'flat', 1200000, 1800000, 2600000, '[]'::jsonb),
--- Temporary
-(gen_random_uuid(), 'property_type', 'street-vendor-spot',      'Street Vendor Spot (Kakilima)',        '["temporary"]'::jsonb,      NULL, NULL, 'flat',  300000,  500000,  800000, '[]'::jsonb),
-(gen_random_uuid(), 'property_type', 'food-truck-spot',         'Food Truck Parking Spot',              '["temporary"]'::jsonb,      NULL, NULL, 'flat',  600000,  950000, 1400000, '[]'::jsonb),
-(gen_random_uuid(), 'property_type', 'bazaar-booth',            'Pop-Up Event / Bazaar Booth',          '["temporary"]'::jsonb,      NULL, NULL, 'flat',  500000,  850000, 1500000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'mall-shop',               'Enclosed Mall Shop',                   '["semi-permanent"]'::jsonb,              NULL, NULL, 'flat', 3000000, 4500000, 7000000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'mall-island',             'Mall Island / Corridor Booth',         '["semi-permanent"]'::jsonb,              NULL, NULL, 'flat', 1500000, 2200000, 3200000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'traditional-market-shop', 'Traditional Market Shop (Kios Pasar)', '["semi-permanent"]'::jsonb,              NULL, NULL, 'flat',  700000, 1100000, 1600000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'open-market-stall',       'Open Market Counter (Los Pasar)',      '["semi-permanent"]'::jsonb,              NULL, NULL, 'flat',  400000,  650000,  950000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'food-court-counter',      'Food Court Counter',                   '["semi-permanent"]'::jsonb,              NULL, NULL, 'flat', 1200000, 1800000, 2600000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'street-vendor-spot',      'Street Vendor Spot (Kakilima)',        '["temporary"]'::jsonb,                   NULL, NULL, 'flat',  300000,  500000,  800000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'food-truck-spot',         'Food Truck Parking Spot',              '["temporary"]'::jsonb,                   NULL, NULL, 'flat',  600000,  950000, 1400000, '[]'::jsonb),
+(gen_random_uuid(), 'property_type', 'bazaar-booth',            'Pop-Up Event / Bazaar Booth',          '["temporary"]'::jsonb,                   NULL, NULL, 'flat',  500000,  850000, 1500000, '[]'::jsonb),
 
 -- =============================================================================
--- 3. PLACEMENT (3) — Berlaku untuk semua permanence
+-- 3. PLACEMENT (3) — Berlaku sesuai kebutuhan ruang bisnis
 -- =============================================================================
 (gen_random_uuid(), 'placement', 'indoor',       'Indoor (Fully Enclosed / AC)',    '["permanent", "semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 1.05, 1.15, 1.25, '[]'::jsonb),
 (gen_random_uuid(), 'placement', 'semi-outdoor', 'Semi-Outdoor (Covered / Canopy)', '["permanent", "semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.95, 1.00, 1.08, '[]'::jsonb),
 (gen_random_uuid(), 'placement', 'outdoor',      'Outdoor (Open Air / Courtyard)',  '["permanent", "semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.85, 0.90, 0.98, '[]'::jsonb),
 
 -- =============================================================================
--- 4. VALUASI FISIK (Gabungan sesuai permanence)
---    - floor_rate : khusus permanent
---    - size_rate  : permanent & semi-permanent
+-- 4. VALUASI FISIK (floor_rate & size_rate)
 -- =============================================================================
-(gen_random_uuid(), 'floor_rate', 'per_floor', 'Incremental Rate per Floor',          '["permanent"]'::jsonb,                   NULL, NULL, 'per_unit', 350000, 500000, 750000, '[]'::jsonb),
-(gen_random_uuid(), 'size_rate',  'per_sqm',   'Incremental Rate per Square Meter m2','["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'per_unit',  35000,  55000,  85000, '[]'::jsonb),
+(gen_random_uuid(), 'floor_rate', 'per_floor', 'Incremental Rate per Floor',           '["permanent"]'::jsonb,                   NULL, NULL, 'per_unit', 350000, 500000, 750000, '[]'::jsonb),
+(gen_random_uuid(), 'size_rate',  'per_sqm',   'Incremental Rate per Square Meter m2', '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'per_unit',  35000,  55000,  85000, '[]'::jsonb),
 
 -- =============================================================================
 -- 5. VALUASI OPERASIONAL (Khusus semi-permanent & temporary)
---    a) operating_hour:
---       - 24_hours (flat multiplier jika buka 24 jam)
---       - per_hour (per_unit: jumlah jam buka/hari untuk non-24 jam)
---       - range opsional (jika frontend ingin menampilkan kategori rentang jam)
---    b) operating_days: per active day/week (dikalikan jumlah hari buka/minggu)
 -- =============================================================================
-(gen_random_uuid(), 'operating_hour', 'short_under_8h',  'Short Window (< 8 hours/day)',      '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.80, 0.85, 0.92, '[]'::jsonb),
-(gen_random_uuid(), 'operating_hour', 'standard_8_12h',  'Standard Window (8–12 hours/day)',  '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.95, 1.00, 1.05, '[]'::jsonb),
-(gen_random_uuid(), 'operating_hour', 'extended_12_16h', 'Extended Window (12–16 hours/day)', '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 1.05, 1.12, 1.20, '[]'::jsonb),
-(gen_random_uuid(), 'operating_hour', '24_hours',        'Open 24 Hours (Full Day)',          '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 1.15, 1.25, 1.38, '[]'::jsonb),
+(gen_random_uuid(), 'operating_hour', 'short_under_8h',  'Short Window (< 8 hours/day)',       '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.80, 0.85, 0.92, '[]'::jsonb),
+(gen_random_uuid(), 'operating_hour', 'standard_8_12h',  'Standard Window (8–12 hours/day)',   '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.95, 1.00, 1.05, '[]'::jsonb),
+(gen_random_uuid(), 'operating_hour', 'extended_12_16h', 'Extended Window (12–16 hours/day)',  '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 1.05, 1.12, 1.20, '[]'::jsonb),
+(gen_random_uuid(), 'operating_hour', '24_hours',        'Open 24 Hours (Full Day)',           '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'multiplier', 1.15, 1.25, 1.38, '[]'::jsonb),
 (gen_random_uuid(), 'operating_hour', 'per_hour',        'Incremental Rate per Hour (Non-24h)','["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'per_unit',   0.04, 0.05, 0.06, '[]'::jsonb),
 
 (gen_random_uuid(), 'operating_days', 'per_day_per_week', 'Operating Days Multiplier (per active day/week)', '["semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'per_unit', 0.12, 0.14, 0.16, '[]'::jsonb),
 
 -- =============================================================================
 -- 6. VALUASI DURASI EVENT (Khusus temporary)
---    - <= 30 hari: pakai bucket multiplier
---    - > 30 hari : 15_to_30_days + ((event_days - 30) * over_30_days_per_day)
 -- =============================================================================
 (gen_random_uuid(), 'event_duration', '1_to_3_days',          'Short Pop-Up (1–3 days)',                   '["temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.25, 0.35, 0.45, '[]'::jsonb),
 (gen_random_uuid(), 'event_duration', '4_to_7_days',          'Weekly Event (4–7 days)',                   '["temporary"]'::jsonb, NULL, NULL, 'multiplier', 0.50, 0.65, 0.80, '[]'::jsonb),
@@ -87,21 +75,21 @@ INSERT INTO stall_valuation_presets (
 -- =============================================================================
 -- 7. CYCLE MULTIPLIER
 -- =============================================================================
-(gen_random_uuid(), 'cycle_multiplier', 'event',    'Event Flat Cycle Multiplier',        '["temporary"]'::jsonb,                   NULL, NULL, 'multiplier', 1.00,  1.00,  1.00, '[]'::jsonb),
-(gen_random_uuid(), 'cycle_multiplier', 'month',    'Monthly Cycle (1x)',                 '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 1.00,  1.00,  1.00, '[]'::jsonb),
-(gen_random_uuid(), 'cycle_multiplier', 'quarter',  'Quarterly Cycle (3x w/ discount)',   '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 2.80,  2.85,  2.91, '[]'::jsonb),
-(gen_random_uuid(), 'cycle_multiplier', 'semester', 'Semesterly Cycle (6x w/ discount)',  '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 5.40,  5.58,  5.70, '[]'::jsonb),
-(gen_random_uuid(), 'cycle_multiplier', 'year',     'Yearly Cycle (12x w/ discount)',     '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 9.60, 10.56, 11.04, '[]'::jsonb),
+(gen_random_uuid(), 'cycle_multiplier', 'event',    'Event Flat Cycle Multiplier',       '["temporary"]'::jsonb,                   NULL, NULL, 'multiplier', 1.00,  1.00,  1.00, '[]'::jsonb),
+(gen_random_uuid(), 'cycle_multiplier', 'month',    'Monthly Cycle (1x)',                '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 1.00,  1.00,  1.00, '[]'::jsonb),
+(gen_random_uuid(), 'cycle_multiplier', 'quarter',  'Quarterly Cycle (3x w/ discount)',  '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 2.80,  2.85,  2.91, '[]'::jsonb),
+(gen_random_uuid(), 'cycle_multiplier', 'semester', 'Semesterly Cycle (6x w/ discount)', '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 5.40,  5.58,  5.70, '[]'::jsonb),
+(gen_random_uuid(), 'cycle_multiplier', 'year',     'Yearly Cycle (12x w/ discount)',    '["permanent", "semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 9.60, 10.56, 11.04, '[]'::jsonb),
 
 -- =============================================================================
--- 8. DEPOSIT RATE — Persentase dari nilai sewa (monthly_rate / event_rate)
+-- 8. DEPOSIT RATE
 -- =============================================================================
 (gen_random_uuid(), 'deposit_rate', 'permanent',      'Security Deposit Ratio (Permanent)',      '["permanent"]'::jsonb,      NULL, NULL, 'multiplier', 0.50, 0.75, 1.00, '[]'::jsonb),
 (gen_random_uuid(), 'deposit_rate', 'semi-permanent', 'Security Deposit Ratio (Semi-Permanent)', '["semi-permanent"]'::jsonb, NULL, NULL, 'multiplier', 0.30, 0.50, 0.75, '[]'::jsonb),
 (gen_random_uuid(), 'deposit_rate', 'temporary',      'Security Deposit Ratio (Temporary)',      '["temporary"]'::jsonb,      NULL, NULL, 'multiplier', 0.20, 0.30, 0.40, '[]'::jsonb),
 
 -- =============================================================================
--- 9. FACILITIES (20) — Terlabeli berdasarkan permanence induknya
+-- 9. FACILITIES (20)
 -- =============================================================================
 (gen_random_uuid(), 'facility', 'power',            'Standard Power Supply (PLN)',     '["permanent", "semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'flat',  50000,  75000, 100000, '[]'::jsonb),
 (gen_random_uuid(), 'facility', 'high-power',       'High Power Capacity (>2200W)',    '["permanent", "semi-permanent"]'::jsonb,              NULL, NULL, 'flat', 100000, 150000, 225000, '[]'::jsonb),
@@ -125,7 +113,8 @@ INSERT INTO stall_valuation_presets (
 (gen_random_uuid(), 'facility', 'tv-display',       'Digital Signage / Display Area',  '["permanent", "semi-permanent", "temporary"]'::jsonb, NULL, NULL, 'flat',  60000, 110000, 175000, '[]'::jsonb),
 
 -- =============================================================================
--- 10. LANDMARKS (12 kategori x 5 rentang jarak = 60 baris) — Semua permanence
+-- 10. LANDMARKS (12 kategori x 5 rentang jarak = 60 baris)
+--     Semua range tetap ada untuk perhitungan valuasi harga.
 -- =============================================================================
 (gen_random_uuid(), 'landmark', 'campus', 'Campus & University (< 1 km)',      '["permanent", "semi-permanent", "temporary"]'::jsonb, 0.00,  1.00, 'flat', 300000, 500000, 750000, '[]'::jsonb),
 (gen_random_uuid(), 'landmark', 'campus', 'Campus & University (1–3 km)',      '["permanent", "semi-permanent", "temporary"]'::jsonb, 1.00,  3.00, 'flat', 180000, 300000, 450000, '[]'::jsonb),
@@ -200,36 +189,79 @@ INSERT INTO stall_valuation_presets (
 (gen_random_uuid(), 'landmark', 'airport', 'Airport / Logistics Hub (> 10 km)', '["permanent", "semi-permanent", "temporary"]'::jsonb,10.00,  NULL, 'flat',      0,      0,       0, '[]'::jsonb);
 
 -- =============================================================================
--- SET applicable_business_type_ids PADA stall_valuation_presets
--- (Mapping spesifik berdasarkan karakteristik operasional tiap business_types)
+-- MAPPING applicable_business_type_ids
 -- =============================================================================
 
--- 1. DEFAULT: Preset struktural dasar yang berlaku untuk SEMUA business_types
+-- 1. STRUKTURAL UMUM (berlaku untuk semua business_types)
 WITH all_bt AS (
     SELECT COALESCE(jsonb_agg(id), '[]'::jsonb) AS ids
-    FROM business_types
-    WHERE deleted_at IS NULL
+    FROM business_types WHERE deleted_at IS NULL
 )
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = all_bt.ids
 FROM all_bt
 WHERE svp.preset_category IN (
-    'permanence', 'placement', 'floor_rate', 'size_rate',
-    'operating_days', 'cycle_multiplier', 'deposit_rate'
+    'permanence', 'size_rate', 'operating_days', 'cycle_multiplier', 'deposit_rate'
 )
 OR (svp.preset_category = 'facility' AND svp.preset_key IN (
     'power', 'water', 'drainage', 'wifi',
     'parking', 'toilet', 'trash-area', 'cleaning-service', 'security', 'cctv'
-))
-OR (svp.preset_category = 'landmark' AND svp.preset_key IN (
-    'office', 'residential', 'transit-station', 'transit-bus',
-    'government', 'gas-station', 'airport'
 ));
 
--- =============================================================================
--- 2. OPERATING HOUR: Mana yang butuh jam pendek, standar, panjang, atau 24 jam
--- =============================================================================
--- short_under_8h (< 8 jam/hari): cocok untuk pasar pagi, kaki lima, food truck, pop-up
+-- 2. FLOOR RATE: hanya untuk bisnis yang lazim butuh ruko / ruang bertingkat
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Full-Service Restaurant', 'Coffee Shop & Cafe', 'Bakery & Pastry Shop',
+        'Quick-Service / Fast Food', 'Mini Market & Convenience Store',
+        'Fashion, Apparel & Accessory Boutique', 'General Retail & Hobby Store',
+        'Gadget, Electronics & Accessories', 'Medical Clinic, Optical & Wellness Practice',
+        'Beauty Salon, Barbershop & Spa', 'Professional Office & Agency',
+        'Education & Studio Space', 'Custom Printing, Merch & Apparel Production'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'floor_rate' AND svp.preset_key = 'per_floor';
+
+-- 3. PLACEMENT: spesifik per kebutuhan ruang
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' NOT IN (
+        'Food Truck & Mobile Unit',
+        'Street Food & Hawker Stall'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'placement' AND svp.preset_key = 'indoor';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Coffee Shop & Cafe', 'Bakery & Pastry Shop', 'Quick-Service / Fast Food',
+        'Beverage & Snack Kiosk', 'Street Food & Hawker Stall', 'Food Truck & Mobile Unit',
+        'Meat, Poultry & Seafood Retail', 'Fresh Fruits, Vegetables & Spices',
+        'Agricultural Supplies, Seeds & Gardening', 'Building Materials, Hardware & Paint Store',
+        'Automotive Workshop, Spare Parts & Wash', 'Service, Repair Shop & Laundry',
+        'Handicraft, Florist & Custom Hampers', 'Light Woodworking, Leather & Artisan Workshop',
+        'Pet Shop, Pet Food & Grooming'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'placement' AND svp.preset_key = 'semi-outdoor';
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Street Food & Hawker Stall', 'Beverage & Snack Kiosk', 'Food Truck & Mobile Unit',
+        'Coffee Shop & Cafe', 'Fresh Fruits, Vegetables & Spices',
+        'Agricultural Supplies, Seeds & Gardening', 'Handicraft, Florist & Custom Hampers',
+        'Automotive Workshop, Spare Parts & Wash'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'placement' AND svp.preset_key = 'outdoor';
+
+-- 4. OPERATING HOUR: per karakteristik jam buka
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -242,7 +274,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'operating_hour' AND svp.preset_key = 'short_under_8h';
 
--- standard_8_12h & per_hour: berlaku umum untuk hampir semua bisnis operasional normal
 WITH all_bt AS (
     SELECT COALESCE(jsonb_agg(id), '[]'::jsonb) AS ids
     FROM business_types WHERE deleted_at IS NULL
@@ -252,7 +283,6 @@ SET applicable_business_type_ids = all_bt.ids
 FROM all_bt
 WHERE svp.preset_category = 'operating_hour' AND svp.preset_key IN ('standard_8_12h', 'per_hour');
 
--- extended_12_16h (12–16 jam/hari): F&B, ritel modern, kesehatan, salon/servis ramai
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -268,7 +298,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'operating_hour' AND svp.preset_key = 'extended_12_16h';
 
--- 24_hours: hanya bisnis yang lazim buka 24 jam
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -281,10 +310,7 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'operating_hour' AND svp.preset_key = '24_hours';
 
--- =============================================================================
--- 3. EVENT DURATION (Khusus Temporary): Mana yang cocok ikut event pendek vs panjang
--- =============================================================================
--- 1_to_3_days & 4_to_7_days: Pop-up akhir pekan, bazaar, festival
+-- 5. EVENT DURATION (Khusus temporary)
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -299,7 +325,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'event_duration' AND svp.preset_key IN ('1_to_3_days', '4_to_7_days');
 
--- 8_to_14_days, 15_to_30_days, & over_30_days_per_day: Pameran panjang / seasonal stall
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -314,9 +339,7 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'event_duration' AND svp.preset_key IN ('8_to_14_days', '15_to_30_days', 'over_30_days_per_day');
 
--- =============================================================================
--- 4. PROPERTY TYPE: Mapping berdasarkan kecocokan fisik usaha
--- =============================================================================
+-- 6. PROPERTY TYPE: sesuai kecocokan fisik usaha
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -455,10 +478,7 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'bazaar-booth';
 
--- =============================================================================
--- 5. FACILITIES SPESIFIK: AC, F&B, Retail, Workshop, Office
--- =============================================================================
--- Air Conditioner (AC): relevan untuk indoor/nyaman; tidak esensial untuk kaki lima/pasar basah
+-- 7. FACILITIES SPESIFIK
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -475,7 +495,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'facility' AND svp.preset_key = 'air-conditioner';
 
--- Grease Trap, Gas Pipeline, Ventilation (F&B & Workshop terkait)
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -486,7 +505,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'facility' AND svp.preset_key IN ('grease-trap', 'gas-pipeline', 'ventilation');
 
--- High Power (>2200W)
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -501,7 +519,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'facility' AND svp.preset_key = 'high-power';
 
--- Seating
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -514,7 +531,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'facility' AND svp.preset_key = 'seating';
 
--- Display Case
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -525,7 +541,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'facility' AND svp.preset_key = 'display-case';
 
--- Storage
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -535,7 +550,6 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'facility' AND svp.preset_key = 'storage';
 
--- Reception & TV Display
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -548,10 +562,40 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'facility' AND svp.preset_key IN ('reception', 'tv-display');
 
--- =============================================================================
--- 6. LANDMARKS SPESIFIK
--- =============================================================================
--- Campus & School
+-- 8. LANDMARKS (Semua range tetap aktif untuk valuasi; mapping diset ke kategori landmark relevan)
+--    FE cukup menampilkan kategori landmark tanpa perlu filter radius.
+WITH all_bt AS (
+    SELECT COALESCE(jsonb_agg(id), '[]'::jsonb) AS ids
+    FROM business_types WHERE deleted_at IS NULL
+)
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = all_bt.ids
+FROM all_bt
+WHERE svp.preset_category = 'landmark'
+  AND svp.preset_key IN (
+      'office', 'residential', 'transit-station', 'transit-bus',
+      'government', 'gas-station', 'airport'
+  )
+  AND svp.max_distance_km <= 3.00;
+
+UPDATE stall_valuation_presets svp
+SET applicable_business_type_ids = COALESCE((
+    SELECT jsonb_agg(bt.id) FROM business_types bt
+    WHERE bt.deleted_at IS NULL AND bt.label_lang->>'en' IN (
+        'Building Materials, Hardware & Paint Store',
+        'Automotive Workshop, Spare Parts & Wash',
+        'Medical Clinic, Optical & Wellness Practice',
+        'Professional Office & Agency',
+        'Education & Studio Space',
+        'Custom Printing, Merch & Apparel Production',
+        'Light Woodworking, Leather & Artisan Workshop'
+    )
+), '[]'::jsonb)
+WHERE svp.preset_category = 'landmark'
+  AND svp.preset_key IN ('office', 'residential', 'transit-station', 'government', 'airport')
+  AND svp.min_distance_km >= 3.00
+  AND svp.max_distance_km <= 5.00;
+
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -565,9 +609,10 @@ SET applicable_business_type_ids = COALESCE((
         'Custom Printing, Merch & Apparel Production', 'Handicraft, Florist & Custom Hampers'
     )
 ), '[]'::jsonb)
-WHERE svp.preset_category = 'landmark' AND svp.preset_key IN ('campus', 'school');
+WHERE svp.preset_category = 'landmark'
+  AND svp.preset_key IN ('campus', 'school')
+  AND svp.max_distance_km <= 3.00;
 
--- Market
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -580,9 +625,10 @@ SET applicable_business_type_ids = COALESCE((
         'Pharmacy, Drugstore & Medical Supplies'
     )
 ), '[]'::jsonb)
-WHERE svp.preset_category = 'landmark' AND svp.preset_key = 'market';
+WHERE svp.preset_category = 'landmark'
+  AND svp.preset_key = 'market'
+  AND svp.max_distance_km <= 3.00;
 
--- Healthcare
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -593,12 +639,15 @@ SET applicable_business_type_ids = COALESCE((
         'Handicraft, Florist & Custom Hampers'
     )
 ), '[]'::jsonb)
-WHERE svp.preset_category = 'landmark' AND svp.preset_key = 'healthcare';
+WHERE svp.preset_category = 'landmark'
+  AND svp.preset_key = 'healthcare'
+  AND svp.max_distance_km <= 3.00;
 
--- Culinary Center
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
     WHERE bt.deleted_at IS NULL AND bt.group_name_lang->>'en' = 'F&B (Food & Beverages)'
 ), '[]'::jsonb)
-WHERE svp.preset_category = 'landmark' AND svp.preset_key = 'culinary-center';
+WHERE svp.preset_category = 'landmark'
+  AND svp.preset_key = 'culinary-center'
+  AND svp.max_distance_km <= 3.00;

@@ -10,11 +10,12 @@ import (
 
 var permanenceOrder = []string{"permanent", "semi-permanent", "temporary"}
 
-func (u *MasterUsecase) GetBusinessTypePresets(ctx context.Context, lang string, req *dto.GetBusinessTypePresetsRequest) ([]dto.BusinessTypeWithPresetsResponse, api.PaginationMeta, error) {
-	activeLang := req.Lang
-	if activeLang == "" {
-		activeLang = lang
-	}
+func (u *MasterUsecase) GetBusinessTypePresets(
+	ctx context.Context,
+	lang string,
+	req *dto.GetBusinessTypePresetsRequest,
+) ([]dto.BusinessTypeWithPresetsResponse, api.PaginationMeta, error) {
+	activeLang := ResolveLanguage(req.Lang, lang)
 	if activeLang != "id" && activeLang != "en" {
 		activeLang = "en"
 	}
@@ -60,10 +61,8 @@ func (u *MasterUsecase) GetBusinessTypePresets(ctx context.Context, lang string,
 
 		btPresets := presetsByBT[bt.ID.String()]
 		permGroups := make([]dto.PermanencePresetGroup, 0, len(permanenceOrder))
-
 		for _, perm := range permanenceOrder {
-			group := buildPermanenceGroup(perm, btPresets, u.ValuationUsecase)
-			permGroups = append(permGroups, group)
+			permGroups = append(permGroups, buildPermanenceGroup(perm, btPresets, u.ValuationUsecase))
 		}
 
 		responses = append(responses, dto.BusinessTypeWithPresetsResponse{
@@ -86,6 +85,13 @@ func containsStr(slice []string, target string) bool {
 	return false
 }
 
+func isAllowedCycleForPermanence(perm, cycleKey string) bool {
+	if perm == "temporary" {
+		return cycleKey == "event"
+	}
+	return cycleKey == "month" || cycleKey == "quarter" || cycleKey == "semester" || cycleKey == "year"
+}
+
 func toPresetItem(p entity.StallValuationPreset) dto.PresetItem {
 	return dto.PresetItem{
 		Key:             p.PresetKey,
@@ -101,7 +107,11 @@ func toPresetItem(p entity.StallValuationPreset) dto.PresetItem {
 	}
 }
 
-func buildPermanenceGroup(perm string, presets []entity.StallValuationPreset, valuationUsecase *ValuationUsecase) dto.PermanencePresetGroup {
+func buildPermanenceGroup(
+	perm string,
+	presets []entity.StallValuationPreset,
+	valuationUsecase *ValuationUsecase,
+) dto.PermanencePresetGroup {
 	g := dto.PermanencePresetGroup{
 		Permanence:      perm,
 		Multiplier:      dto.ValuationRange{Min: 1, Mid: 1, Max: 1},
@@ -135,17 +145,29 @@ func buildPermanenceGroup(perm string, presets []entity.StallValuationPreset, va
 		case "placement":
 			g.Placements = append(g.Placements, item)
 		case "floor_rate":
-			g.FloorRate = &item
+			if perm == "permanent" {
+				g.FloorRate = &item
+			}
 		case "size_rate":
-			g.SizeRate = &item
+			if perm == "permanent" || perm == "semi-permanent" {
+				g.SizeRate = &item
+			}
 		case "operating_hour":
-			g.OperatingHours = append(g.OperatingHours, item)
+			if perm != "permanent" {
+				g.OperatingHours = append(g.OperatingHours, item)
+			}
 		case "operating_days":
-			g.OperatingDays = &item
+			if perm != "permanent" {
+				g.OperatingDays = &item
+			}
 		case "event_duration":
-			g.EventDurations = append(g.EventDurations, item)
+			if perm == "temporary" {
+				g.EventDurations = append(g.EventDurations, item)
+			}
 		case "cycle_multiplier":
-			g.CycleMultiplier = append(g.CycleMultiplier, item)
+			if isAllowedCycleForPermanence(perm, p.PresetKey) {
+				g.CycleMultiplier = append(g.CycleMultiplier, item)
+			}
 		case "facility":
 			g.Facilities = append(g.Facilities, item)
 		case "landmark":

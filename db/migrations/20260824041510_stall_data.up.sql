@@ -1,15 +1,15 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ==============================================================================
--- 1. PERMANENT STALLS (15 Data)
+-- 1. PERMANENT STALLS (15 Data — Variasi: month, quarter, semester, year)
 -- ==============================================================================
 
--- 1.1 Permanent: Ruko Boulevard Kelapa Gading
+-- 1.1 Permanent: Ruko Boulevard Kelapa Gading [month, quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, yearly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -17,7 +17,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
         'shophouse', 'permanent', 'indoor',
         72.00, 1, 'Jakarta Utara', 'DKI Jakarta', 'ID', -6.15810000, 106.90520000,
-        '["month", "quarter", "year"]'::jsonb, 12000000.00, 34000000.00, 130000000.00, 10000000.00,
+        '["month", "quarter", "semester", "year"]'::jsonb, 12000000.00, 34000000.00, 66000000.00, 130000000.00, 10000000.00,
         4.9, 32, TRUE
     ) RETURNING id
 )
@@ -38,12 +38,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.2 Permanent: Kios Garasi Dipatiukur Bandung
+-- 1.2 Permanent: Kios Garasi Dipatiukur Bandung [month, quarter]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -51,7 +51,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop',
         'garage-driveway', 'permanent', 'semi-outdoor',
         18.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89210000, 107.61810000,
-        '["month"]'::jsonb, 3200000.00, 1000000.00,
+        '["month", "quarter"]'::jsonb, 3200000.00, 9200000.00, 1000000.00,
         4.8, 14, TRUE
     ) RETURNING id
 )
@@ -72,12 +72,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.3 Permanent: Ruko Dinoyo Malang
+-- 1.3 Permanent: Ruko Dinoyo Malang [month, quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, yearly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -85,7 +85,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=800&fit=crop',
         'shophouse', 'permanent', 'indoor',
         40.00, 1, 'Malang', 'Jawa Timur', 'ID', -7.94810000, 112.61820000,
-        '["month", "quarter", "year"]'::jsonb, 4500000.00, 13000000.00, 50000000.00, 3000000.00,
+        '["month", "quarter", "semester", "year"]'::jsonb, 4500000.00, 13000000.00, 25500000.00, 50000000.00, 3000000.00,
         4.7, 19, TRUE
     ) RETURNING id
 )
@@ -106,7 +106,7 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.4 Permanent: Kios Pasar Santa Jakarta
+-- 1.4 Permanent: Kios Pasar Santa Jakarta [month]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
@@ -140,12 +140,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.5 Permanent: Standalone Building Ubud Bali
+-- 1.5 Permanent: Standalone Building Ubud Bali [semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, yearly_rate, security_deposit,
+        allowed_payment_cycles, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -153,7 +153,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
         'shophouse', 'permanent', 'indoor',
         65.00, 1, 'Gianyar', 'Bali', 'ID', -8.51210000, 115.26210000,
-        '["month", "year"]'::jsonb, 11000000.00, 120000000.00, 10000000.00,
+        '["semester", "year"]'::jsonb, 63000000.00, 120000000.00, 10000000.00,
         5.0, 29, TRUE
     ) RETURNING id
 )
@@ -174,12 +174,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.6 Permanent: Kios Pinggir Jalan Pettarani Makassar
+-- 1.6 Permanent: Kios Pinggir Jalan Pettarani Makassar [month, semester]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, semesterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -187,7 +187,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&h=800&fit=crop',
         'street-kiosk', 'permanent', 'outdoor',
         10.00, 1, 'Makassar', 'Sulawesi Selatan', 'ID', -5.14810000, 119.43210000,
-        '["month"]'::jsonb, 1800000.00, 800000.00,
+        '["month", "semester"]'::jsonb, 1800000.00, 10200000.00, 800000.00,
         4.5, 8, TRUE
     ) RETURNING id
 )
@@ -208,7 +208,7 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.7 Permanent: Ruko Merr Surabaya
+-- 1.7 Permanent: Ruko Merr Surabaya [month, quarter, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
@@ -242,12 +242,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.8 Permanent: Garasi Komersial Jakal KM 8 Sleman
+-- 1.8 Permanent: Garasi Komersial Jakal KM 8 Sleman [month, quarter]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -255,7 +255,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop',
         'garage-driveway', 'permanent', 'semi-outdoor',
         22.00, 1, 'Sleman', 'DI Yogyakarta', 'ID', -7.73210000, 110.39210000,
-        '["month"]'::jsonb, 2200000.00, 1000000.00,
+        '["month", "quarter"]'::jsonb, 2200000.00, 6300000.00, 1000000.00,
         4.7, 16, TRUE
     ) RETURNING id
 )
@@ -276,12 +276,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.9 Permanent: Ruko Gatot Subroto Denpasar
+-- 1.9 Permanent: Ruko Gatot Subroto Denpasar [quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, yearly_rate, security_deposit,
+        allowed_payment_cycles, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -289,7 +289,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
         'shophouse', 'permanent', 'indoor',
         48.00, 1, 'Denpasar', 'Bali', 'ID', -8.63810000, 115.22810000,
-        '["month", "quarter", "year"]'::jsonb, 5500000.00, 15500000.00, 60000000.00, 3500000.00,
+        '["quarter", "semester", "year"]'::jsonb, 15500000.00, 30500000.00, 60000000.00, 3500000.00,
         4.6, 12, TRUE
     ) RETURNING id
 )
@@ -310,12 +310,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.10 Permanent: Kios Pasar Tradisional Pasar Minggu
+-- 1.10 Permanent: Kios Pasar Tradisional Pasar Minggu [month, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -323,7 +323,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop',
         'traditional-market-shop', 'permanent', 'indoor',
         15.00, 1, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.28420000, 106.84510000,
-        '["month"]'::jsonb, 1700000.00, 500000.00,
+        '["month", "year"]'::jsonb, 1700000.00, 19000000.00, 500000.00,
         4.5, 10, TRUE
     ) RETURNING id
 )
@@ -344,12 +344,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.11 Permanent: Ruko BSB City Semarang
+-- 1.11 Permanent: Ruko BSB City Semarang [month, quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, yearly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -357,7 +357,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=800&fit=crop',
         'shophouse', 'permanent', 'indoor',
         45.00, 1, 'Semarang', 'Jawa Tengah', 'ID', -7.03810000, 110.33210000,
-        '["month", "quarter", "year"]'::jsonb, 3800000.00, 10500000.00, 40000000.00, 2500000.00,
+        '["month", "quarter", "semester", "year"]'::jsonb, 3800000.00, 10800000.00, 21000000.00, 40000000.00, 2500000.00,
         4.8, 15, TRUE
     ) RETURNING id
 )
@@ -378,12 +378,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.12 Permanent: Kios Garasi Serpong BSD
+-- 1.12 Permanent: Kios Garasi Serpong BSD [month, semester]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, semesterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -391,7 +391,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop',
         'garage-driveway', 'permanent', 'indoor',
         25.00, 1, 'Tangerang Selatan', 'Banten', 'ID', -6.30120000, 106.67810000,
-        '["month"]'::jsonb, 2500000.00, 1000000.00,
+        '["month", "semester"]'::jsonb, 2500000.00, 14000000.00, 1000000.00,
         4.7, 13, TRUE
     ) RETURNING id
 )
@@ -412,12 +412,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.13 Permanent: Ruko Ahmad Yani Banjarmasin
+-- 1.13 Permanent: Ruko Ahmad Yani Banjarmasin [semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, yearly_rate, security_deposit,
+        allowed_payment_cycles, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -425,7 +425,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
         'shophouse', 'permanent', 'indoor',
         50.00, 1, 'Banjarmasin', 'Kalimantan Selatan', 'ID', -3.32810000, 114.60810000,
-        '["month", "year"]'::jsonb, 4500000.00, 50000000.00, 3000000.00,
+        '["semester", "year"]'::jsonb, 26000000.00, 50000000.00, 3000000.00,
         4.6, 11, TRUE
     ) RETURNING id
 )
@@ -440,18 +440,18 @@ INSERT INTO stall_details (
     'Jl. Ahmad Yani KM 3.5 No. 45', 'Kuripan', 'Banjarmasin Timur', 'Indonesia', '70234',
     'https://maps.google.com/?q=-3.3281,114.6081', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "office", "name": "Duta Mall Banjarmasin", "distanceKm": 1.0}]'::jsonb,
-    3, '["1", "15"]'::jsonb, 'Listrik & air ditanggung penyewa.',
+    6, '["1", "15"]'::jsonb, 'Listrik & air ditanggung penyewa.',
     '["power", "water", "parking", "toilet", "security"]'::jsonb,
     '["Aturan sewa sesuai kesepakatan tertulis."]'::jsonb,
     '{"mainImage": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.14 Permanent: Standalone Space Margonda Depok
+-- 1.14 Permanent: Standalone Space Margonda Depok [month, quarter, semester]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -459,7 +459,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
         'shophouse', 'permanent', 'indoor',
         80.00, 1, 'Depok', 'Jawa Barat', 'ID', -6.37810000, 106.83210000,
-        '["month", "quarter"]'::jsonb, 8000000.00, 22000000.00, 5000000.00,
+        '["month", "quarter", "semester"]'::jsonb, 8000000.00, 22500000.00, 44000000.00, 5000000.00,
         4.8, 20, TRUE
     ) RETURNING id
 )
@@ -480,12 +480,12 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 1.15 Permanent: Kios Container Cihampelas Bandung
+-- 1.15 Permanent: Kios Container Cihampelas Bandung [month, quarter, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
         size_sqm, floor_level, city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
@@ -493,7 +493,7 @@ WITH new_stall AS (
         'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&h=800&fit=crop',
         'street-kiosk', 'permanent', 'semi-outdoor',
         12.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89420000, 107.60410000,
-        '["month"]'::jsonb, 2500000.00, 1000000.00,
+        '["month", "quarter", "year"]'::jsonb, 2500000.00, 7200000.00, 27500000.00, 1000000.00,
         4.7, 17, TRUE
     ) RETURNING id
 )
@@ -516,34 +516,34 @@ FROM new_stall;
 
 
 -- ==============================================================================
--- 2. SEMI-PERMANENT STALLS (15 Data — dengan event_operating_days lengkap)
+-- 2. SEMI-PERMANENT STALLS (15 Data — Variasi: month, quarter, semester, year)
 -- ==============================================================================
 
--- 2.1 Semi-Permanent: Island Mall Pondok Indah Mall 2
+-- 2.1 Semi-Permanent: Island Mall Pondok Indah Mall 2 [month, quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Kiosk Premium Level 2 PIM 2',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'mall-island', 'semi-permanent', 'indoor',
-        'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.26510000, 106.78410000,
-        '["month", "quarter"]'::jsonb, 9000000.00, 25500000.00, 5000000.00,
+        9.00, 2, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.26510000, 106.78410000,
+        '["month", "quarter", "semester", "year"]'::jsonb, 9000000.00, 25500000.00, 49500000.00, 96000000.00, 5000000.00,
         5.0, 38, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot island premium di lantai 2 Pondok Indah Mall 2 Jakarta Selatan. Target pasar pengunjung segmen menengah ke atas.',
-    3500, 'Pondok Indah Mall 2', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    3.00, 3.00, 3500, 'Pondok Indah Mall 2', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Metro Pondok Indah, Lt. 2', 'Pondok Pinang', 'Kebayoran Lama', 'Indonesia', '12310',
     'https://maps.google.com/?q=-6.2651,106.7841', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -554,31 +554,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.2 Semi-Permanent: Counter Foodcourt Mall Ciputra Semarang
+-- 2.2 Semi-Permanent: Counter Foodcourt Mall Ciputra Semarang [month, quarter]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter Kuliner Foodcourt Mall Ciputra Simpang Lima',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
         'food-court-counter', 'semi-permanent', 'indoor',
-        'Semarang', 'Jawa Tengah', 'ID', -6.99010000, 110.42310000,
-        '["month"]'::jsonb, 4000000.00, 1500000.00,
+        12.00, 2, 'Semarang', 'Jawa Tengah', 'ID', -6.99010000, 110.42310000,
+        '["month", "quarter"]'::jsonb, 4000000.00, 11400000.00, 1500000.00,
         4.7, 18, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter siap pakai di pusat kuliner Foodcourt Mall Ciputra Semarang. Lalu lintas pengunjung padat di pusat Simpang Lima.',
-    3500, 'Mall Ciputra Semarang', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    4.00, 3.00, 3500, 'Mall Ciputra Semarang', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Simpang Lima No. 1, Lt. 2', 'Pekunden', 'Semarang Tengah', 'Indonesia', '50134',
     'https://maps.google.com/?q=-6.9901,110.4231', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -589,31 +589,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.3 Semi-Permanent: Kios Stasiun KRL Tebet
+-- 2.3 Semi-Permanent: Kios Stasiun KRL Tebet [month, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Komersial Area Gate Stasiun KRL Tebet',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'street-kiosk', 'semi-permanent', 'indoor',
-        'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.22610000, 106.85810000,
-        '["month"]'::jsonb, 4500000.00, 2000000.00,
+        6.00, 1, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.22610000, 106.85810000,
+        '["month", "semester", "year"]'::jsonb, 4500000.00, 25500000.00, 49000000.00, 2000000.00,
         4.8, 26, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot usaha di dalam gate stasiun KRL Tebet. Arus ribuan penumpang komuter Jabodetabek jam berangkat dan pulang kerja.',
-    2200, 'Stasiun KRL Tebet', '{"opening_time": "05:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    3.00, 2.00, 2200, 'Stasiun KRL Tebet', '{"opening_time": "05:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Stasiun KRL Tebet, Hall Utama B-03', 'Tebet Timur', 'Tebet', 'Indonesia', '12820',
     'https://maps.google.com/?q=-6.2261,106.8581', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -624,31 +624,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.4 Semi-Permanent: Island Mall Supermal Karawaci
+-- 2.4 Semi-Permanent: Island Mall Supermal Karawaci [month, quarter, semester]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Kiosk Ground Floor Supermal Karawaci',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'mall-island', 'semi-permanent', 'indoor',
-        'Tangerang', 'Banten', 'ID', -6.22810000, 106.60810000,
-        '["month", "quarter"]'::jsonb, 4200000.00, 11800000.00, 2000000.00,
+        6.00, 1, 'Tangerang', 'Banten', 'ID', -6.22810000, 106.60810000,
+        '["month", "quarter", "semester"]'::jsonb, 4200000.00, 11800000.00, 23000000.00, 2000000.00,
         4.6, 17, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth island di area Ground Floor Supermal Karawaci dekat Timezone. Lalu lintas ramai anak muda dan keluarga.',
-    2200, 'Supermal Karawaci', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    3.00, 2.00, 2200, 'Supermal Karawaci', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Boulevard Diponegoro No. 105, GF-12', 'Bencongan', 'Kelapa Dua', 'Indonesia', '15810',
     'https://maps.google.com/?q=-6.2281,106.6081', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -659,31 +659,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.5 Semi-Permanent: Stand Kantin Kampus ITB Ganesha (Senin–Sabtu)
+-- 2.5 Semi-Permanent: Stand Kantin Kampus ITB Ganesha [month, semester]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, semesterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Stand Kantin Barat Kampus ITB Ganesha Bandung',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
         'food-court-counter', 'semi-permanent', 'indoor',
-        'Bandung', 'Jawa Barat', 'ID', -6.89120000, 107.61010000,
-        '["month"]'::jsonb, 2800000.00, 1000000.00,
+        9.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89120000, 107.61010000,
+        '["month", "semester"]'::jsonb, 2800000.00, 15500000.00, 1000000.00,
         4.9, 31, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kios makanan di area Kantin Barat ITB Ganesha. Konsumen pasti ribuan mahasiswa, dosen, dan karyawan kampus.',
-    2200, 'Kantin Barat ITB', '{"opening_time": "07:00", "closing_time": "18:00", "is_24_hours": false}'::jsonb,
+    3.00, 3.00, 2200, 'Kantin Barat ITB', '{"opening_time": "07:00", "closing_time": "18:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat"]'::jsonb,
     'Jl. Ganesha No. 10, Kantin Barat Stand 05', 'Lebak Siliwangi', 'Coblong', 'Indonesia', '40132',
     'https://maps.google.com/?q=-6.8912,107.6101', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -694,46 +694,46 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.6 Semi-Permanent: Island Mall Mal Bali Galeria Denpasar
+-- 2.6 Semi-Permanent: Island Mall Mal Bali Galeria Denpasar [quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Booth GF Mal Bali Galeria Kuta',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'mall-island', 'semi-permanent', 'indoor',
-        'Badung', 'Bali', 'ID', -8.71810000, 115.18210000,
-        '["month", "quarter"]'::jsonb, 4800000.00, 13500000.00, 2000000.00,
+        6.00, 1, 'Badung', 'Bali', 'ID', -8.71810000, 115.18210000,
+        '["quarter", "semester", "year"]'::jsonb, 13500000.00, 26000000.00, 50000000.00, 2000000.00,
         4.8, 20, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kios island strategis di atrium Mal Bali Galeria Simpang Siur Kuta. Ramai wisatawan dan keluarga Bali.',
-    2200, 'Mal Bali Galeria', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    3.00, 2.00, 2200, 'Mal Bali Galeria', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. By Pass Ngurah Rai, GF Koridor Utama', 'Kuta', 'Kuta', 'Indonesia', '80361',
     'https://maps.google.com/?q=-8.7181,115.1821', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "culinary-center", "name": "Patung Simpang Dewa Ruci", "distanceKm": 0.1}]'::jsonb,
-    1, '["1", "15"]'::jsonb, 'Biaya utilitas listrik teratur bulanan.',
+    3, '["1", "15"]'::jsonb, 'Biaya utilitas listrik teratur bulanan.',
     '["power", "air-conditioner", "wifi", "toilet", "security"]'::jsonb,
     '["Penyewa menjaga kebersihan island booth."]'::jsonb,
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.7 Semi-Permanent: Counter Foodcourt Plaza Surabaya
+-- 2.7 Semi-Permanent: Counter Foodcourt Plaza Surabaya [month]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, monthly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -741,19 +741,19 @@ WITH new_stall AS (
         'Counter F&B Foodcourt Delta Plaza Surabaya',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
         'food-court-counter', 'semi-permanent', 'indoor',
-        'Surabaya', 'Jawa Timur', 'ID', -7.26510000, 112.74820000,
+        12.00, 3, 'Surabaya', 'Jawa Timur', 'ID', -7.26510000, 112.74820000,
         '["month"]'::jsonb, 3500000.00, 1500000.00,
         4.7, 15, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner siap pakai di Foodcourt Delta Plaza Surabaya. Pengunjung keluarga dan pelajar stabil.',
-    3500, 'Plaza Surabaya (Delta)', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    4.00, 3.00, 3500, 'Plaza Surabaya (Delta)', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Pemuda No. 33-37, Lt. 3', 'Embong Kaliasin', 'Genteng', 'Indonesia', '60271',
     'https://maps.google.com/?q=-7.2651,112.7482', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -764,31 +764,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.8 Semi-Permanent: Rest Area KM 260B Brebes
+-- 2.8 Semi-Permanent: Rest Area KM 260B Brebes [month, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios UMKM Rest Area Heritage KM 260B Banjaratma',
         'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop',
         'street-kiosk', 'semi-permanent', 'indoor',
-        'Brebes', 'Jawa Tengah', 'ID', -6.88210000, 108.96210000,
-        '["month"]'::jsonb, 3000000.00, 1000000.00,
+        12.00, 1, 'Brebes', 'Jawa Tengah', 'ID', -6.88210000, 108.96210000,
+        '["month", "year"]'::jsonb, 3000000.00, 33000000.00, 1000000.00,
         4.9, 35, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kios komersial unik di Rest Area Pabrik Gula Banjaratma Tol Pejagan-Pemalang. Ikonik dan sangat diminati pemudik / pelancong.',
-    2200, 'Rest Area KM 260B Banjaratma', '{"opening_time": "00:00", "closing_time": "23:59", "is_24_hours": true}'::jsonb,
+    4.00, 3.00, 2200, 'Rest Area KM 260B Banjaratma', '{"opening_time": "00:00", "closing_time": "23:59", "is_24_hours": true}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Rest Area KM 260B Tol Pejagan-Pemalang, Stand A-15', 'Banjaratma', 'Bulakamba', 'Indonesia', '52253',
     'https://maps.google.com/?q=-6.8821,108.9621', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -799,31 +799,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.9 Semi-Permanent: Island Mall Palembang Icon
+-- 2.9 Semi-Permanent: Island Mall Palembang Icon [month, quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Kiosk Level 1 Palembang Icon Mall',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'mall-island', 'semi-permanent', 'indoor',
-        'Palembang', 'Sumatera Selatan', 'ID', -2.98120000, 104.75210000,
-        '["month", "quarter"]'::jsonb, 4000000.00, 11000000.00, 2000000.00,
+        6.00, 1, 'Palembang', 'Sumatera Selatan', 'ID', -2.98120000, 104.75210000,
+        '["month", "quarter", "semester", "year"]'::jsonb, 4000000.00, 11000000.00, 21500000.00, 42000000.00, 2000000.00,
         4.7, 14, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth island modern di lantai 1 Palembang Icon Mall dekat danau. Mall paling hits di Palembang.',
-    2200, 'Palembang Icon Mall', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    3.00, 2.00, 2200, 'Palembang Icon Mall', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. POM IX, Lt. 1 Kiosk 08', 'Lorok Pakjo', 'Ilir Barat I', 'Indonesia', '30137',
     'https://maps.google.com/?q=-2.9812,104.7521', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -834,31 +834,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.10 Semi-Permanent: Counter Foodcourt MOG Malang
+-- 2.10 Semi-Permanent: Counter Foodcourt MOG Malang [month, quarter]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter F&B Foodcourt Mall Olympic Garden Malang',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
         'food-court-counter', 'semi-permanent', 'indoor',
-        'Malang', 'Jawa Timur', 'ID', -7.97810000, 112.62510000,
-        '["month"]'::jsonb, 3200000.00, 1000000.00,
+        12.00, 3, 'Malang', 'Jawa Timur', 'ID', -7.97810000, 112.62510000,
+        '["month", "quarter"]'::jsonb, 3200000.00, 9000000.00, 1000000.00,
         4.6, 13, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner di area Foodcourt MOG Malang. Dekat Stadion Gajayana, ramai pengunjung anak muda dan keluarga.',
-    3500, 'Mall Olympic Garden (MOG)', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    4.00, 3.00, 3500, 'Mall Olympic Garden (MOG)', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Kawi No. 24, Lt. 3 FC-06', 'Kauman', 'Klojen', 'Indonesia', '65119',
     'https://maps.google.com/?q=-7.9781,112.6251', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -869,31 +869,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.11 Semi-Permanent: Island Mall Centre Point Medan
+-- 2.11 Semi-Permanent: Island Mall Centre Point Medan [month, quarter, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Booth GF Mall Centre Point Medan',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'mall-island', 'semi-permanent', 'indoor',
-        'Medan', 'Sumatera Utara', 'ID', 3.59120000, 98.68120000,
-        '["month", "quarter"]'::jsonb, 5500000.00, 15500000.00, 2500000.00,
+        6.00, 1, 'Medan', 'Sumatera Utara', 'ID', 3.59120000, 98.68120000,
+        '["month", "quarter", "year"]'::jsonb, 5500000.00, 15500000.00, 60000000.00, 2500000.00,
         4.8, 22, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Lapak island di Ground Floor Mall Centre Point Medan dekat pintu masuk stasiun kereta bandara.',
-    2200, 'Centre Point Mall Medan', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    3.00, 2.00, 2200, 'Centre Point Mall Medan', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Jawa No. 8, GF Kiosk 12', 'Ganggawa', 'Medan Timur', 'Indonesia', '20136',
     'https://maps.google.com/?q=3.5912,98.6812', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -904,66 +904,66 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.12 Semi-Permanent: Kios Stasiun MRT Blok M
+-- 2.12 Semi-Permanent: Kios Stasiun MRT Blok M [semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Komersial Concourse MRT Blok M BCA',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'street-kiosk', 'semi-permanent', 'indoor',
-        'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.24420000, 106.79810000,
-        '["month"]'::jsonb, 5500000.00, 2500000.00,
+        9.00, 1, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.24420000, 106.79810000,
+        '["semester", "year"]'::jsonb, 31000000.00, 60000000.00, 2500000.00,
         4.9, 31, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot usaha di area concourse stasiun MRT Blok M. Terhubung langsung ke Blok M Plaza.',
-    3500, 'Stasiun MRT Blok M BCA', '{"opening_time": "06:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    3.00, 3.00, 3500, 'Stasiun MRT Blok M BCA', '{"opening_time": "06:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Stasiun MRT Blok M Area Concourse A-01', 'Kramat Pela', 'Kebayoran Baru', 'Indonesia', '12130',
     'https://maps.google.com/?q=-6.2442,106.7981', 'https://www.google.com/maps/embed?pb=!1m18...',
     '[{"categoryValue": "transit-station", "name": "Stasiun MRT Blok M", "distanceKm": 0.0}]'::jsonb,
-    2, '["1"]'::jsonb, 'Include utilitas & fasilitas stasiun.',
+    6, '["1"]'::jsonb, 'Include utilitas & fasilitas stasiun.',
     '["power", "air-conditioner", "security", "cctv"]'::jsonb,
     '["Dilarang menggunakan bahan berbau menyengat."]'::jsonb,
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.13 Semi-Permanent: Counter Foodcourt Botani Square Bogor
+-- 2.13 Semi-Permanent: Counter Foodcourt Botani Square Bogor [month, quarter, semester, year]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, semesterly_rate, yearly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter F&B Foodcourt Botani Square Mall Bogor',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
         'food-court-counter', 'semi-permanent', 'indoor',
-        'Bogor', 'Jawa Barat', 'ID', -6.60120000, 106.80810000,
-        '["month", "quarter"]'::jsonb, 4200000.00, 11800000.00, 2000000.00,
+        12.00, 2, 'Bogor', 'Jawa Barat', 'ID', -6.60120000, 106.80810000,
+        '["month", "quarter", "semester", "year"]'::jsonb, 4200000.00, 11800000.00, 23000000.00, 44500000.00, 2000000.00,
         4.8, 19, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner siap pakai di Foodcourt Botani Square Bogor dekat Tugu Kujang. Sangat ramai pelajar & mahasiswa IPB.',
-    3500, 'Botani Square Mall', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    4.00, 3.00, 3500, 'Botani Square Mall', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Pajajaran No. 69, Lt. 2 FC-10', 'Tegallega', 'Bogor Tengah', 'Indonesia', '16127',
     'https://maps.google.com/?q=-6.6012,106.8081', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -974,31 +974,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.14 Semi-Permanent: Island Mall Cihampelas Walk Bandung
+-- 2.14 Semi-Permanent: Island Mall Cihampelas Walk Bandung [month, quarter]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, quarterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Booth Open Area Ciwalk Bandung',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'mall-island', 'semi-permanent', 'semi-outdoor',
-        'Bandung', 'Jawa Barat', 'ID', -6.89510000, 107.60420000,
-        '["month"]'::jsonb, 3800000.00, 1500000.00,
+        6.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89510000, 107.60420000,
+        '["month", "quarter"]'::jsonb, 3800000.00, 10800000.00, 1500000.00,
         4.7, 16, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth island terbuka di area hijau Ciwalk Bandung. Suasana sejuk dan nyaman bagi wisatawan belanja.',
-    2200, 'Cihampelas Walk (Ciwalk)', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    3.00, 2.00, 2200, 'Cihampelas Walk (Ciwalk)', '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Cihampelas No. 160, Area Broadway', 'Cipaganti', 'Coblong', 'Indonesia', '40131',
     'https://maps.google.com/?q=-6.8951,107.6042', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1009,31 +1009,31 @@ INSERT INTO stall_details (
     '{"mainImage": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop", "facilityImages": []}'::jsonb
 FROM new_stall;
 
--- 2.15 Semi-Permanent: Counter Foodcourt Solo Paragon
+-- 2.15 Semi-Permanent: Counter Foodcourt Solo Paragon [month, semester]
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
-        allowed_payment_cycles, monthly_rate, security_deposit,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
+        allowed_payment_cycles, monthly_rate, semesterly_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter Foodcourt Foodtown Solo Paragon Mall',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
         'food-court-counter', 'semi-permanent', 'indoor',
-        'Surakarta', 'Jawa Tengah', 'ID', -7.56120000, 110.81210000,
-        '["month"]'::jsonb, 3000000.00, 1000000.00,
+        12.00, 1, 'Surakarta', 'Jawa Tengah', 'ID', -7.56120000, 110.81210000,
+        '["month", "semester"]'::jsonb, 3000000.00, 16800000.00, 1000000.00,
         4.6, 11, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, parent_complex_name, operating_hours, event_operating_days,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     minimum_lease_months, start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Counter kuliner di Foodtown Solo Paragon Lifestyle Mall. Mall teramai di kota Surakarta.',
-    3500, 'Solo Paragon Lifestyle Mall', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
+    4.00, 3.00, 3500, 'Solo Paragon Lifestyle Mall', '{"opening_time": "10:00", "closing_time": "21:30", "is_24_hours": false}'::jsonb,
     '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     'Jl. Yosodipuro No. 133, Lt. 1', 'Mangkubumen', 'Banjarsari', 'Indonesia', '57139',
     'https://maps.google.com/?q=-7.5612,110.8121', 'https://www.google.com/maps/embed?pb=!1m18...',
@@ -1046,14 +1046,14 @@ FROM new_stall;
 
 
 -- ==============================================================================
--- 3. TEMPORARY STALLS (15 Data — Event-Based Pricing)
+-- 3. TEMPORARY STALLS (15 Data — Tetap khusus event)
 -- ==============================================================================
 
 -- 3.1 Temporary: Pop-Up Booth JakCloth Jakarta
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1061,19 +1061,19 @@ WITH new_stall AS (
         'Booth Festival Clothing JakCloth Senayan',
         'https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Jakarta Pusat', 'DKI Jakarta', 'ID', -6.21820000, 106.80210000,
+        9.00, 1, 'Jakarta Pusat', 'DKI Jakarta', 'ID', -6.21820000, 106.80210000,
         '["event"]'::jsonb, 2700000.00, 400000.00,
         4.9, 25, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth distro & fashion apparel pada event clothing terbesar JakCloth di Parkir Timur Senayan.',
-    1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "JakCloth Year End Sale 2027", "start_date": "2027-12-23", "end_date": "2027-12-28", "registration_deadline": "2027-12-10"}'::jsonb,
     '{"total_slots": 100, "available_slots": 22}'::jsonb,
     'GBK Parkir Timur Senayan, Area Distro C-12', 'Gelora', 'Tanah Abang', 'Indonesia', '10270',
@@ -1089,7 +1089,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1097,19 +1097,19 @@ WITH new_stall AS (
         'Outdoor Food Truck Park BXC Mall Parkir Barat',
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
         'food-truck-spot', 'temporary', 'outdoor',
-        'Tangerang Selatan', 'Banten', 'ID', -6.28420000, 106.72810000,
+        18.00, 1, 'Tangerang Selatan', 'Banten', 'ID', -6.28420000, 106.72810000,
         '["event"]'::jsonb, 1750000.00, 500000.00,
         4.8, 19, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot parkir food truck di halaman outdoor Bintaro Jaya Xchange Mall. Ramai keluarga & anak muda saat akhir pekan.',
-    2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    6.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "BXC Outdoor Food Fest", "start_date": "2027-11-01", "end_date": "2027-12-31", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 10, "available_slots": 3}'::jsonb,
     'Bintaro Jaya Xchange Mall Parkir Barat FT-04', 'Pondok Jaya', 'Pondok Aren', 'Indonesia', '15220',
@@ -1125,7 +1125,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1133,19 +1133,19 @@ WITH new_stall AS (
         'Booth Bazaar Atrium Grand City Surabaya',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'indoor',
-        'Surabaya', 'Jawa Timur', 'ID', -7.26120000, 112.74810000,
+        6.00, 1, 'Surabaya', 'Jawa Timur', 'ID', -7.26120000, 112.74810000,
         '["event"]'::jsonb, 2100000.00, 300000.00,
         4.7, 14, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth pameran bazaar pada event Surabaya Shopping Festival di Atrium Utama Grand City.',
-    1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Surabaya Shopping Fest 2027", "start_date": "2027-11-10", "end_date": "2027-11-15", "registration_deadline": "2027-10-30"}'::jsonb,
     '{"total_slots": 40, "available_slots": 9}'::jsonb,
     'Grand City Surabaya, Atrium Utama Stand 18', 'Ketabang', 'Genteng', 'Indonesia', '60272',
@@ -1161,7 +1161,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1169,19 +1169,19 @@ WITH new_stall AS (
         'Lapak Minggu CFD Jalan Slamet Riyadi Solo',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Surakarta', 'Jawa Tengah', 'ID', -7.56820000, 110.81210000,
+        4.00, 1, 'Surakarta', 'Jawa Tengah', 'ID', -7.56820000, 110.81210000,
         '["event"]'::jsonb, 100000.00, 50000.00,
         4.6, 12, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Lapak mingguan Car Free Day Jalan Slamet Riyadi Solo terpanjang di Indonesia. Pengunjung ribuan masyarakat berolahraga.',
-    900, '["sun"]'::jsonb,
+    2.00, 2.00, 900, '["sun"]'::jsonb,
     '{"event_name": "Sunday CFD Slamet Riyadi Fest", "start_date": "2027-10-04", "end_date": "2027-12-27", "registration_deadline": "2027-09-28"}'::jsonb,
     '{"total_slots": 60, "available_slots": 18}'::jsonb,
     'Jl. Slamet Riyadi (Depan Sriwedari) Plot 24', 'Sriwedari', 'Laweyan', 'Indonesia', '57141',
@@ -1197,7 +1197,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1205,19 +1205,19 @@ WITH new_stall AS (
         'Food Truck Park Kampus IPB Dramaga Bogor',
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
         'food-truck-spot', 'temporary', 'outdoor',
-        'Bogor', 'Jawa Barat', 'ID', -6.55820000, 106.72810000,
+        15.00, 1, 'Bogor', 'Jawa Barat', 'ID', -6.55820000, 106.72810000,
         '["event"]'::jsonb, 750000.00, 300000.00,
         4.8, 16, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot outdoor khusus parkir food truck di area Lapangan Gymnasium Kampus IPB Dramaga Bogor.',
-    2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    5.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "IPB Student Food Carnival", "start_date": "2027-10-10", "end_date": "2027-11-10", "registration_deadline": "2027-09-30"}'::jsonb,
     '{"total_slots": 15, "available_slots": 4}'::jsonb,
     'Jl. Raya Dramaga Kampus IPB, Area Gym FT-03', 'Dramaga', 'Dramaga', 'Indonesia', '16680',
@@ -1233,7 +1233,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1241,19 +1241,19 @@ WITH new_stall AS (
         'Booth Bazaar Pesta Kesenian Bali Taman Budaya Art Center',
         'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'semi-outdoor',
-        'Denpasar', 'Bali', 'ID', -8.65820000, 115.23810000,
+        9.00, 1, 'Denpasar', 'Bali', 'ID', -8.65820000, 115.23810000,
         '["event"]'::jsonb, 2500000.00, 300000.00,
         4.9, 27, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar temporary pada ajang Pesta Kesenian Bali (PKB) di Art Center Denpasar. Ribuan pengunjung lokal & wisatawan.',
-    1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Pesta Kesenian Bali 2027", "start_date": "2027-11-15", "end_date": "2027-12-15", "registration_deadline": "2027-11-01"}'::jsonb,
     '{"total_slots": 50, "available_slots": 10}'::jsonb,
     'Jl. Nusa Indah, Taman Budaya Art Center Stand 12', 'Sumerta Kelod', 'Denpasar Timur', 'Indonesia', '80239',
@@ -1269,7 +1269,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1277,19 +1277,19 @@ WITH new_stall AS (
         'Booth Kuliner Anjungan Pantai Losari Makassar',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Makassar', 'Sulawesi Selatan', 'ID', -5.13820000, 119.40810000,
+        6.00, 1, 'Makassar', 'Sulawesi Selatan', 'ID', -5.13820000, 119.40810000,
         '["event"]'::jsonb, 1000000.00, 200000.00,
         4.7, 13, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot kuliner temporary di pelataran Anjungan Pantai Losari Makassar saat festival kuliner nusantara.',
-    1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Makassar Culinary Expo 2027", "start_date": "2027-10-18", "end_date": "2027-10-22", "registration_deadline": "2027-10-05"}'::jsonb,
     '{"total_slots": 40, "available_slots": 8}'::jsonb,
     'Anjungan Pantai Losari, Stand B-05', 'Maddini', 'Ujung Pandang', 'Indonesia', '90111',
@@ -1305,7 +1305,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1313,19 +1313,19 @@ WITH new_stall AS (
         'Booth Night Market Kayutangan Heritage Malang',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Malang', 'Jawa Timur', 'ID', -7.98120000, 112.63210000,
+        6.00, 1, 'Malang', 'Jawa Timur', 'ID', -7.98120000, 112.63210000,
         '["event"]'::jsonb, 720000.00, 200000.00,
         4.8, 18, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Stand pop-up pada event Pasar Malam Kayutangan Heritage Malang. Kawasan wisata arsitektur kolonial favorit anak muda.',
-    1300, '["sat","sun"]'::jsonb,
+    3.00, 2.00, 1300, '["sat","sun"]'::jsonb,
     '{"event_name": "Kayutangan Heritage Night Market", "start_date": "2027-10-02", "end_date": "2027-11-02", "registration_deadline": "2027-09-22"}'::jsonb,
     '{"total_slots": 30, "available_slots": 6}'::jsonb,
     'Jl. Basuki Rahmat (Kayutangan), Stand 14', 'Kauman', 'Klojen', 'Indonesia', '65119',
@@ -1341,7 +1341,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1349,19 +1349,19 @@ WITH new_stall AS (
         'Booth Bazaar Kuliner Kampoeng Woenig MKG',
         'https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'semi-outdoor',
-        'Jakarta Utara', 'DKI Jakarta', 'ID', -6.15710000, 106.90710000,
+        9.00, 1, 'Jakarta Utara', 'DKI Jakarta', 'ID', -6.15710000, 106.90710000,
         '["event"]'::jsonb, 4000000.00, 400000.00,
         4.9, 30, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar kuliner nusantara pada event tahunan Kuliner Kampoeng Woenig di Mall Kelapa Gading.',
-    2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Kampoeng Woenig MKG 2027", "start_date": "2027-10-20", "end_date": "2027-11-05", "registration_deadline": "2027-10-05"}'::jsonb,
     '{"total_slots": 45, "available_slots": 11}'::jsonb,
     'Mall Kelapa Gading La Piazza, Stand K-08', 'Kelapa Gading Timur', 'Kelapa Gading', 'Indonesia', '14240',
@@ -1377,7 +1377,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1385,19 +1385,19 @@ WITH new_stall AS (
         'Outdoor Food Truck Area ICE BSD Concert',
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
         'food-truck-spot', 'temporary', 'outdoor',
-        'Tangerang', 'Banten', 'ID', -6.30120000, 106.63810000,
+        18.00, 1, 'Tangerang', 'Banten', 'ID', -6.30120000, 106.63810000,
         '["event"]'::jsonb, 2000000.00, 500000.00,
         4.9, 28, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kavling outdoor food truck di pelataran ICE BSD saat konser musik k-pop & pameran otomotif nasional.',
-    3500, '["thu","fri","sat","sun"]'::jsonb,
+    6.00, 3.00, 3500, '["thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "ICE BSD Mega Concerts 2027", "start_date": "2027-11-12", "end_date": "2027-11-15", "registration_deadline": "2027-10-25"}'::jsonb,
     '{"total_slots": 20, "available_slots": 5}'::jsonb,
     'Indonesia Convention Exhibition (ICE) BSD, Courtyard 02', 'Pagedangan', 'Pagedangan', 'Indonesia', '15339',
@@ -1413,7 +1413,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1421,19 +1421,19 @@ WITH new_stall AS (
         'Lapak Tenda Canopy Taman Cikapayang Dago Bandung',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Bandung', 'Jawa Barat', 'ID', -6.89910000, 107.61010000,
+        4.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89910000, 107.61010000,
         '["event"]'::jsonb, 150000.00, 100000.00,
         4.6, 11, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot lapak mingguan CFD Dago depan Taman Cikapayang Bandung. Sangat pas untuk produk minuman dingin, roti, atau jus.',
-    900, '["sun"]'::jsonb,
+    2.00, 2.00, 900, '["sun"]'::jsonb,
     '{"event_name": "Sunday CFD Cikapayang Fest", "start_date": "2027-10-04", "end_date": "2027-12-27", "registration_deadline": "2027-09-28"}'::jsonb,
     '{"total_slots": 40, "available_slots": 10}'::jsonb,
     'Taman Cikapayang Dago Plot A-08', 'Lebak Siliwangi', 'Coblong', 'Indonesia', '40132',
@@ -1449,7 +1449,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1457,19 +1457,19 @@ WITH new_stall AS (
         'Booth Pasar Rakyat Sekaten Alun-Alun Utara Jogja',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Yogyakarta', 'DI Yogyakarta', 'ID', -7.80120000, 110.36510000,
+        9.00, 1, 'Yogyakarta', 'DI Yogyakarta', 'ID', -7.80120000, 110.36510000,
         '["event"]'::jsonb, 875000.00, 200000.00,
         4.7, 15, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot bazaar festival budaya Sekaten di Alun-Alun Utara Yogyakarta. Sangat dipadati pengunjung malam hari.',
-    1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Sekaten Festival Jogja 2027", "start_date": "2027-10-10", "end_date": "2027-10-25", "registration_deadline": "2027-09-30"}'::jsonb,
     '{"total_slots": 70, "available_slots": 15}'::jsonb,
     'Alun-Alun Utara Yogyakarta, Plot A-21', 'Prawirodirjan', 'Gondomanan', 'Indonesia', '55121',
@@ -1485,7 +1485,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1493,19 +1493,19 @@ WITH new_stall AS (
         'Booth Atrium Utama Mall Taman Anggrek Jakarta Barat',
         'https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'indoor',
-        'Jakarta Barat', 'DKI Jakarta', 'ID', -6.17820000, 106.79210000,
+        9.00, 1, 'Jakarta Barat', 'DKI Jakarta', 'ID', -6.17820000, 106.79210000,
         '["event"]'::jsonb, 3150000.00, 500000.00,
         4.8, 22, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar indoor berkelas di Atrium Mall Taman Anggrek. Dekat ice rink, traffic ramai sepanjang hari.',
-    2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Taman Anggrek Culinary Fest 2027", "start_date": "2027-11-01", "end_date": "2027-11-08", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 35, "available_slots": 7}'::jsonb,
     'Mall Taman Anggrek Lt. Ground Atrium Stand 05', 'Tanjung Duren Selatan', 'Grogol Petamburan', 'Indonesia', '11470',
@@ -1521,7 +1521,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1529,19 +1529,19 @@ WITH new_stall AS (
         'Booth Bazaar Wisata Pantai Teluk Penyu Cilacap',
         'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Cilacap', 'Jawa Tengah', 'ID', -7.73820000, 109.01210000,
+        6.00, 1, 'Cilacap', 'Jawa Tengah', 'ID', -7.73820000, 109.01210000,
         '["event"]'::jsonb, 600000.00, 150000.00,
         4.5, 9, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar temporer pada acara pesta laut wisata Pantai Teluk Penyu Cilacap.',
-    1300, '["thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300, '["thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Pesta Laut Teluk Penyu 2027", "start_date": "2027-10-15", "end_date": "2027-10-18", "registration_deadline": "2027-10-01"}'::jsonb,
     '{"total_slots": 30, "available_slots": 8}'::jsonb,
     'Area Pantai Teluk Penyu, Stand C-04', 'Cilacap', 'Cilacap Selatan', 'Indonesia', '53211',
@@ -1557,7 +1557,7 @@ FROM new_stall;
 WITH new_stall AS (
     INSERT INTO stalls (
         id, stall_owner_id, title, thumbnail_url, property_type, permanence_type, placement,
-        city, province, country_code, latitude, longitude,
+        size_sqm, floor_level, city, province, country_code, latitude, longitude,
         allowed_payment_cycles, event_rate, security_deposit,
         rating_avg, review_count, is_published
     ) VALUES (
@@ -1565,19 +1565,19 @@ WITH new_stall AS (
         'Booth Night Market Benteng Kuto Besak Palembang',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
         'bazaar-booth', 'temporary', 'outdoor',
-        'Palembang', 'Sumatera Selatan', 'ID', -2.99120000, 104.76120000,
+        6.00, 1, 'Palembang', 'Sumatera Selatan', 'ID', -2.99120000, 104.76120000,
         '["event"]'::jsonb, 875000.00, 200000.00,
         4.7, 16, TRUE
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Stand bazaar malam hari di pelataran Benteng Kuto Besak (BKB) dengan pemandangan Jembatan Ampera.',
-    1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "BKB Ampera Night Market 2027", "start_date": "2027-11-01", "end_date": "2027-11-30", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 40, "available_slots": 12}'::jsonb,
     'Pelataran BKB Palembang, Stand A-10', '19 Ilir', 'Bukit Kecil', 'Indonesia', '30113',
