@@ -114,16 +114,23 @@ CREATE TABLE business_types (
 
 CREATE TABLE stall_valuation_presets (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+    -- Self-referencing parent: NULL = root/induk valuasi, terisi = tier/range anak dari induk
+    parent_id UUID DEFAULT NULL REFERENCES stall_valuation_presets(id) ON DELETE CASCADE,
+
     preset_category VARCHAR(32) NOT NULL,
     preset_key VARCHAR(64) NOT NULL,
     label VARCHAR(255) NOT NULL,
 
-    -- Kolom induk: ['permanent'], ['semi-permanent'], ['temporary'], atau kombinasi ketiganya
+    -- Konteks jenis lapak
     applicable_permanence_types JSONB NOT NULL DEFAULT '["permanent", "semi-permanent", "temporary"]'::jsonb,
 
-    min_distance_km NUMERIC(6, 2) DEFAULT NULL,
-    max_distance_km NUMERIC(6, 2) DEFAULT NULL,
+    -- Rentang generik (terutama diisi pada baris anak / tier)
+    min_range NUMERIC(10, 2) DEFAULT NULL,
+    max_range NUMERIC(10, 2) DEFAULT NULL,
+    range_unit VARCHAR(24) DEFAULT NULL, -- 'km', 'floor', 'sqm', 'hours', 'days_per_week', 'days'
 
+    -- Valuasi harga (pada baris anak, nilai bisa mengikuti/override parent_id sesuai kebutuhan)
     calculation_mode VARCHAR(16) NOT NULL DEFAULT 'flat',
     min_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     mid_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
@@ -136,8 +143,10 @@ CREATE TABLE stall_valuation_presets (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE INDEX idx_stall_valuation_presets_parent ON stall_valuation_presets (parent_id);
 CREATE INDEX idx_stall_valuation_presets_lookup ON stall_valuation_presets (preset_category, preset_key, is_active);
 CREATE INDEX idx_stall_valuation_presets_permanence ON stall_valuation_presets USING gin (applicable_permanence_types);
+CREATE INDEX idx_stall_valuation_presets_range ON stall_valuation_presets (preset_category, range_unit, min_range, max_range);
 
 CREATE TABLE businesses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
