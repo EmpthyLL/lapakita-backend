@@ -92,7 +92,7 @@ func (r *MasterRepository) GetActiveValuationPresets(ctx context.Context) ([]ent
 	var presets []entity.StallValuationPreset
 	err := r.db.WithContext(ctx).
 		Where("is_active = TRUE").
-		Order("preset_category ASC, preset_key ASC, COALESCE(min_distance_km, 0) ASC").
+		Order("preset_category ASC, preset_key ASC, COALESCE(min_range, 0) ASC").
 		Find(&presets).Error
 	if err != nil {
 		return nil, err

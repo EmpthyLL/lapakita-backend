@@ -9,12 +9,14 @@ import (
 
 type StallValuationPreset struct {
 	ID                        uuid.UUID   `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" db:"id" json:"id"`
+	ParentID                  *uuid.UUID  `gorm:"type:uuid;index" db:"parent_id" json:"parent_id,omitempty"`
 	PresetCategory            string      `gorm:"type:varchar(32);not null" db:"preset_category" json:"preset_category"`
 	PresetKey                 string      `gorm:"type:varchar(64);not null" db:"preset_key" json:"preset_key"`
 	Label                     string      `gorm:"type:varchar(255);not null" db:"label" json:"label"`
 	ApplicablePermanenceTypes StringArray `gorm:"type:jsonb;not null;default:'[\"permanent\",\"semi-permanent\",\"temporary\"]'" db:"applicable_permanence_types" json:"applicable_permanence_types"`
-	MinDistanceKm             *float64    `gorm:"type:numeric(6,2)" db:"min_distance_km" json:"min_distance_km,omitempty"`
-	MaxDistanceKm             *float64    `gorm:"type:numeric(6,2)" db:"max_distance_km" json:"max_distance_km,omitempty"`
+	MinRange                  *float64    `gorm:"type:numeric(10,2)" db:"min_range" json:"min_range,omitempty"`
+	MaxRange                  *float64    `gorm:"type:numeric(10,2)" db:"max_range" json:"max_range,omitempty"`
+	RangeUnit                 *string     `gorm:"type:varchar(24)" db:"range_unit" json:"range_unit,omitempty"`
 	CalculationMode           string      `gorm:"type:varchar(16);not null;default:'flat'" db:"calculation_mode" json:"calculation_mode"`
 	MinValue                  float64     `gorm:"type:numeric(15,2);not null;default:0.00" db:"min_value" json:"min_value"`
 	MidValue                  float64     `gorm:"type:numeric(15,2);not null;default:0.00" db:"mid_value" json:"mid_value"`

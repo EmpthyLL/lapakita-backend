@@ -15,30 +15,27 @@ type ValuationRange struct {
 	Max float64 `json:"max"`
 }
 
-type PresetItem struct {
-	Key             string         `json:"key"`
-	Label           string         `json:"label"`
-	CalculationMode string         `json:"calculation_mode"`
-	MinDistanceKm   *float64       `json:"min_distance_km,omitempty"`
-	MaxDistanceKm   *float64       `json:"max_distance_km,omitempty"`
-	Range           ValuationRange `json:"range"`
+type PresetOption struct {
+	Key       string   `json:"key"`
+	Label     string   `json:"label"`
+	MinRange  *float64 `json:"min_range,omitempty"`
+	MaxRange  *float64 `json:"max_range,omitempty"`
+	RangeUnit *string  `json:"range_unit,omitempty"`
 }
 
 type PermanencePresetGroup struct {
-	Permanence      string         `json:"permanence"`
-	Multiplier      ValuationRange `json:"multiplier"`
-	DepositRate     ValuationRange `json:"deposit_rate"`
-	EstimatedRange  ValuationRange `json:"estimated_range"`
-	PropertyTypes   []PresetItem   `json:"property_types"`
-	Placements      []PresetItem   `json:"placements"`
-	FloorRate       *PresetItem    `json:"floor_rate,omitempty"`
-	SizeRate        *PresetItem    `json:"size_rate,omitempty"`
-	OperatingHours  []PresetItem   `json:"operating_hours,omitempty"`
-	OperatingDays   *PresetItem    `json:"operating_days,omitempty"`
-	EventDurations  []PresetItem   `json:"event_durations,omitempty"`
-	CycleMultiplier []PresetItem   `json:"cycle_multipliers"`
-	Facilities      []PresetItem   `json:"facilities"`
-	Landmarks       []PresetItem   `json:"landmarks"`
+	Permanence     string         `json:"permanence"`
+	EstimatedRange ValuationRange `json:"estimated_range"`
+	PropertyTypes  []PresetOption `json:"property_types"`
+	Placements     []PresetOption `json:"placements"`
+	FloorOptions   []PresetOption `json:"floor_options,omitempty"`
+	SizeOptions    []PresetOption `json:"size_options,omitempty"`
+	OperatingHours []PresetOption `json:"operating_hours,omitempty"`
+	OperatingDays  []PresetOption `json:"operating_days,omitempty"`
+	EventDurations []PresetOption `json:"event_durations,omitempty"`
+	AllowedCycles  []PresetOption `json:"allowed_cycles"`
+	Facilities     []PresetOption `json:"facilities"`
+	Landmarks      []PresetOption `json:"landmarks"`
 }
 
 type BusinessTypeWithPresetsResponse struct {

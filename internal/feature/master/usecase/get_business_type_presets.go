@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"strings"
 
 	"lapakita-backend/internal/entity"
 	"lapakita-backend/internal/feature/master/dto"
@@ -92,18 +93,20 @@ func isAllowedCycleForPermanence(perm, cycleKey string) bool {
 	return cycleKey == "month" || cycleKey == "quarter" || cycleKey == "semester" || cycleKey == "year"
 }
 
-func toPresetItem(p entity.StallValuationPreset) dto.PresetItem {
-	return dto.PresetItem{
-		Key:             p.PresetKey,
-		Label:           p.Label,
-		CalculationMode: p.CalculationMode,
-		MinDistanceKm:   p.MinDistanceKm,
-		MaxDistanceKm:   p.MaxDistanceKm,
-		Range: dto.ValuationRange{
-			Min: p.MinValue,
-			Mid: p.MidValue,
-			Max: p.MaxValue,
-		},
+func stripLandmarkDistanceLabel(label string) string {
+	if idx := strings.Index(label, " ("); idx > 0 {
+		return strings.TrimSpace(label[:idx])
+	}
+	return label
+}
+
+func toPresetOption(p entity.StallValuationPreset) dto.PresetOption {
+	return dto.PresetOption{
+		Key:       p.PresetKey,
+		Label:     p.Label,
+		MinRange:  p.MinRange,
+		MaxRange:  p.MaxRange,
+		RangeUnit: p.RangeUnit,
 	}
 }
 
@@ -112,69 +115,73 @@ func buildPermanenceGroup(
 	presets []entity.StallValuationPreset,
 	valuationUsecase *ValuationUsecase,
 ) dto.PermanencePresetGroup {
-	g := dto.PermanencePresetGroup{
-		Permanence:      perm,
-		Multiplier:      dto.ValuationRange{Min: 1, Mid: 1, Max: 1},
-		DepositRate:     dto.ValuationRange{},
-		PropertyTypes:   make([]dto.PresetItem, 0),
-		Placements:      make([]dto.PresetItem, 0),
-		OperatingHours:  make([]dto.PresetItem, 0),
-		EventDurations:  make([]dto.PresetItem, 0),
-		CycleMultiplier: make([]dto.PresetItem, 0),
-		Facilities:      make([]dto.PresetItem, 0),
-		Landmarks:       make([]dto.PresetItem, 0),
+	filtered := make([]entity.StallValuationPreset, 0, len(presets))
+	for _, p := range presets {
+		if containsStr(p.ApplicablePermanenceTypes, perm) {
+			filtered = append(filtered, p)
+		}
 	}
 
-	for _, p := range presets {
-		if !containsStr(p.ApplicablePermanenceTypes, perm) {
-			continue
-		}
+	g := dto.PermanencePresetGroup{
+		Permanence:     perm,
+		PropertyTypes:  make([]dto.PresetOption, 0),
+		Placements:     make([]dto.PresetOption, 0),
+		FloorOptions:   make([]dto.PresetOption, 0),
+		SizeOptions:    make([]dto.PresetOption, 0),
+		OperatingHours: make([]dto.PresetOption, 0),
+		OperatingDays:  make([]dto.PresetOption, 0),
+		EventDurations: make([]dto.PresetOption, 0),
+		AllowedCycles:  make([]dto.PresetOption, 0),
+		Facilities:     make([]dto.PresetOption, 0),
+		Landmarks:      make([]dto.PresetOption, 0),
+	}
 
-		item := toPresetItem(p)
+	seenLandmarks := make(map[string]bool)
+
+	for _, p := range filtered {
+		opt := toPresetOption(p)
 		switch p.PresetCategory {
-		case "permanence":
-			if p.PresetKey == perm {
-				g.Multiplier = item.Range
-			}
-		case "deposit_rate":
-			if p.PresetKey == perm {
-				g.DepositRate = item.Range
-			}
 		case "property_type":
-			g.PropertyTypes = append(g.PropertyTypes, item)
+			g.PropertyTypes = append(g.PropertyTypes, opt)
 		case "placement":
-			g.Placements = append(g.Placements, item)
+			g.Placements = append(g.Placements, opt)
 		case "floor_rate":
-			if perm == "permanent" {
-				g.FloorRate = &item
+			if perm == "permanent" && p.ParentID != nil {
+				g.FloorOptions = append(g.FloorOptions, opt)
 			}
 		case "size_rate":
-			if perm == "permanent" || perm == "semi-permanent" {
-				g.SizeRate = &item
+			if (perm == "permanent" || perm == "semi-permanent") && p.ParentID != nil {
+				g.SizeOptions = append(g.SizeOptions, opt)
 			}
 		case "operating_hour":
-			if perm != "permanent" {
-				g.OperatingHours = append(g.OperatingHours, item)
+			if perm != "permanent" && p.ParentID != nil {
+				g.OperatingHours = append(g.OperatingHours, opt)
 			}
 		case "operating_days":
-			if perm != "permanent" {
-				g.OperatingDays = &item
+			if perm != "permanent" && p.ParentID != nil {
+				g.OperatingDays = append(g.OperatingDays, opt)
 			}
 		case "event_duration":
-			if perm == "temporary" {
-				g.EventDurations = append(g.EventDurations, item)
+			if perm == "temporary" && p.ParentID != nil {
+				g.EventDurations = append(g.EventDurations, opt)
 			}
 		case "cycle_multiplier":
 			if isAllowedCycleForPermanence(perm, p.PresetKey) {
-				g.CycleMultiplier = append(g.CycleMultiplier, item)
+				g.AllowedCycles = append(g.AllowedCycles, opt)
 			}
 		case "facility":
-			g.Facilities = append(g.Facilities, item)
+			g.Facilities = append(g.Facilities, opt)
 		case "landmark":
-			g.Landmarks = append(g.Landmarks, item)
+			if !seenLandmarks[p.PresetKey] {
+				seenLandmarks[p.PresetKey] = true
+				g.Landmarks = append(g.Landmarks, dto.PresetOption{
+					Key:   p.PresetKey,
+					Label: stripLandmarkDistanceLabel(p.Label),
+				})
+			}
 		}
 	}
 
-	g.EstimatedRange = valuationUsecase.CalculateEstimatedRange(g)
+	g.EstimatedRange = valuationUsecase.CalculateEstimatedRange(perm, filtered)
 	return g
 }
