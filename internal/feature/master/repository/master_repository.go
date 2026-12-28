@@ -91,7 +91,13 @@ func (r *MasterRepository) GetBusinessTypes(ctx context.Context, lang string, re
 func (r *MasterRepository) GetActiveValuationPresets(ctx context.Context) ([]entity.StallValuationPreset, error) {
 	var presets []entity.StallValuationPreset
 	err := r.db.WithContext(ctx).
-		Where("is_active = TRUE").
+		Where("is_active = TRUE AND parent_id IS NULL").
+		Preload("Children", func(db *gorm.DB) *gorm.DB {
+			return db.Where("is_active = TRUE").Order("COALESCE(min_range, 0) ASC")
+		}).
+		Preload("Children.Children", func(db *gorm.DB) *gorm.DB {
+			return db.Where("is_active = TRUE").Order("COALESCE(min_range, 0) ASC")
+		}).
 		Order("preset_category ASC, preset_key ASC, COALESCE(min_range, 0) ASC").
 		Find(&presets).Error
 	if err != nil {

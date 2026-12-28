@@ -20,26 +20,26 @@ func roundToNearest(val, step float64) float64 {
 	return math.Round(val/step) * step
 }
 
-// CalculateEstimatedRange menghitung estimasi harga akhir menggunakan mid_value
-// dan tier jarak tengah (1-3 km) untuk landmark, lalu dibulatkan ke kelipatan Rp 10.000.
-func (u *ValuationUsecase) CalculateEstimatedRange(perm string, presets []entity.StallValuationPreset) dto.ValuationRange {
-	const (
-		defaultFloorLevel  = 1.0
-		defaultSizeSqm     = 12.0
-		defaultOpenHours   = 10.0
-		defaultOpsDaysWeek = 6.0
-		defaultEventDays   = 7.0
-		roundingStep       = 10000.0
-	)
+func (u *ValuationUsecase) CalculateEstimatedRangeByCycle(
+	perm string,
+	presets []entity.StallValuationPreset,
+	floorMid float64,
+	sizeMid float64,
+	openHours float64,
+	opsDays float64,
+	eventDays float64,
+) map[string]dto.MinMaxRange {
+	const roundingStep = 10000.0
 
 	var (
-		permMultMin, permMultMid, permMultMax = 1.0, 1.0, 1.0
-		propMidSum, propMin, propMax          = 0.0, 0.0, 0.0
-		propCount                             = 0
-		placeMidSum, placeMin, placeMax       = 0.0, 1.0, 1.0
-		placeCount                            = 0
-		facilitiesMid                         = 0.0
-		landmarksByKey                        = make(map[string][]entity.StallValuationPreset)
+		permMultMin, permMultMax = 1.0, 1.0
+		propMin, propMax         = 0.0, 0.0
+		propCount                = 0
+		placeMin, placeMax       = 1.0, 1.0
+		placeCount               = 0
+		facilitiesMid            = 0.0
+		landmarksByKey           = make(map[string][]entity.StallValuationPreset)
+		cycleMults               = make(map[string]entity.StallValuationPreset)
 
 		floorRateMid = 0.0
 		sizeRateMid  = 0.0
@@ -52,7 +52,7 @@ func (u *ValuationUsecase) CalculateEstimatedRange(perm string, presets []entity
 		switch p.PresetCategory {
 		case "permanence":
 			if p.PresetKey == perm {
-				permMultMin, permMultMid, permMultMax = p.MinValue, p.MidValue, p.MaxValue
+				permMultMin, permMultMax = p.MinValue, p.MaxValue
 			}
 		case "property_type":
 			if propCount == 0 || p.MinValue < propMin {
@@ -61,7 +61,6 @@ func (u *ValuationUsecase) CalculateEstimatedRange(perm string, presets []entity
 			if propCount == 0 || p.MaxValue > propMax {
 				propMax = p.MaxValue
 			}
-			propMidSum += p.MidValue
 			propCount++
 		case "placement":
 			if placeCount == 0 || p.MinValue < placeMin {
@@ -70,45 +69,27 @@ func (u *ValuationUsecase) CalculateEstimatedRange(perm string, presets []entity
 			if placeCount == 0 || p.MaxValue > placeMax {
 				placeMax = p.MaxValue
 			}
-			placeMidSum += p.MidValue
 			placeCount++
 		case "facility":
 			facilitiesMid += p.MidValue
 		case "landmark":
 			landmarksByKey[p.PresetKey] = append(landmarksByKey[p.PresetKey], p)
+		case "cycle_multiplier":
+			cycleMults[p.PresetKey] = p
 		case "floor_rate":
-			if p.ParentID == nil {
-				floorRateMid = p.MidValue
-			}
+			floorRateMid = p.MidValue
 		case "size_rate":
-			if p.ParentID == nil {
-				sizeRateMid = p.MidValue
-			}
+			sizeRateMid = p.MidValue
 		case "operating_hour":
-			if p.ParentID == nil {
-				hourRateMid = p.MidValue
-			}
+			hourRateMid = p.MidValue
 		case "operating_days":
-			if p.ParentID == nil {
-				daysRateMid = p.MidValue
-			}
+			daysRateMid = p.MidValue
 		case "event_duration":
-			if p.ParentID == nil {
-				eventRateMid = p.MidValue
-			}
+			eventRateMid = p.MidValue
 		}
 	}
 
-	propMid := 0.0
-	if propCount > 0 {
-		propMid = propMidSum / float64(propCount)
-	}
-	placeMid := 1.0
-	if placeCount > 0 {
-		placeMid = placeMidSum / float64(placeCount)
-	}
-
-	// Ambil nilai landmark dari tier jarak tengah (1-3 km)
+	// Ambil tier tengah (1-3 km) untuk landmark
 	landmarksMid := 0.0
 	for _, tiers := range landmarksByKey {
 		picked := false
@@ -124,47 +105,55 @@ func (u *ValuationUsecase) CalculateEstimatedRange(perm string, presets []entity
 		}
 	}
 
-	coreMid := propMid + facilitiesMid + landmarksMid
-	coreMin := propMin + facilitiesMid*0.8 + landmarksMid*0.8
-	coreMax := propMax + facilitiesMid*1.2 + landmarksMid*1.2
+	coreMin := propMin + (facilitiesMid+landmarksMid)*0.85
+	coreMax := propMax + (facilitiesMid+landmarksMid)*1.15
 
-	floorMid := defaultFloorLevel * floorRateMid
-	sizeMid := defaultSizeSqm * sizeRateMid
+	floorAdd := floorMid * floorRateMid
+	sizeAdd := sizeMid * sizeRateMid
 
 	hourMult := 1.0
-	if hourRateMid > 0 {
-		hourMult = math.Max(0.50, defaultOpenHours*hourRateMid)
+	if hourRateMid > 0 && openHours > 0 {
+		hourMult = math.Max(0.50, openHours*hourRateMid)
 	}
 	daysMult := 1.0
-	if daysRateMid > 0 {
-		daysMult = math.Max(0.50, defaultOpsDaysWeek*daysRateMid)
+	if daysRateMid > 0 && opsDays > 0 {
+		daysMult = math.Max(0.50, opsDays*daysRateMid)
 	}
 	opsMult := hourMult * daysMult
 
 	eventMult := 1.0
-	if eventRateMid > 0 {
-		eventMult = 1.0 + (defaultEventDays * eventRateMid)
+	if eventRateMid > 0 && eventDays > 0 {
+		eventMult = 1.0 + (eventDays * eventRateMid)
 	}
 
-	var estMin, estMid, estMax float64
+	var baseMin, baseMax float64
 	switch perm {
 	case "permanent":
-		estMin = (coreMin + floorMid + sizeMid) * permMultMin * placeMin
-		estMid = (coreMid + floorMid + sizeMid) * permMultMid * placeMid
-		estMax = (coreMax + floorMid + sizeMid) * permMultMax * placeMax
+		baseMin = (coreMin + floorAdd + sizeAdd) * permMultMin * placeMin
+		baseMax = (coreMax + floorAdd + sizeAdd) * permMultMax * placeMax
 	case "semi-permanent":
-		estMin = (coreMin + sizeMid) * permMultMin * placeMin * opsMult
-		estMid = (coreMid + sizeMid) * permMultMid * placeMid * opsMult
-		estMax = (coreMax + sizeMid) * permMultMax * placeMax * opsMult
+		baseMin = (coreMin + sizeAdd) * permMultMin * placeMin * opsMult
+		baseMax = (coreMax + sizeAdd) * permMultMax * placeMax * opsMult
 	case "temporary":
-		estMin = coreMin * permMultMin * placeMin * opsMult * eventMult
-		estMid = coreMid * permMultMid * placeMid * opsMult * eventMult
-		estMax = coreMax * permMultMax * placeMax * opsMult * eventMult
+		baseMin = coreMin * permMultMin * placeMin * opsMult * eventMult
+		baseMax = coreMax * permMultMax * placeMax * opsMult * eventMult
 	}
 
-	return dto.ValuationRange{
-		Min: roundToNearest(estMin, roundingStep),
-		Mid: roundToNearest(estMid, roundingStep),
-		Max: roundToNearest(estMax, roundingStep),
+	allowed := []string{"month", "quarter", "semester", "year"}
+	if perm == "temporary" {
+		allowed = []string{"event"}
 	}
+
+	result := make(map[string]dto.MinMaxRange, len(allowed))
+	for _, cycle := range allowed {
+		cMin, cMax := 1.0, 1.0
+		if cm, ok := cycleMults[cycle]; ok {
+			cMin, cMax = cm.MinValue, cm.MaxValue
+		}
+		result[cycle] = dto.MinMaxRange{
+			Min: roundToNearest(baseMin*cMin, roundingStep),
+			Max: roundToNearest(baseMax*cMax, roundingStep),
+		}
+	}
+	return result
 }

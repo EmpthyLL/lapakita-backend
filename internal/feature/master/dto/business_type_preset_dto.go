@@ -9,33 +9,23 @@ type GetBusinessTypePresetsRequest struct {
 	Lang   string `form:"lang" binding:"omitempty"`
 }
 
-type ValuationRange struct {
+type MinMaxRange struct {
 	Min float64 `json:"min"`
-	Mid float64 `json:"mid"`
 	Max float64 `json:"max"`
 }
 
-type PresetOption struct {
-	Key       string   `json:"key"`
-	Label     string   `json:"label"`
-	MinRange  *float64 `json:"min_range,omitempty"`
-	MaxRange  *float64 `json:"max_range,omitempty"`
-	RangeUnit *string  `json:"range_unit,omitempty"`
-}
-
 type PermanencePresetGroup struct {
-	Permanence     string         `json:"permanence"`
-	EstimatedRange ValuationRange `json:"estimated_range"`
-	PropertyTypes  []PresetOption `json:"property_types"`
-	Placements     []PresetOption `json:"placements"`
-	FloorOptions   []PresetOption `json:"floor_options,omitempty"`
-	SizeOptions    []PresetOption `json:"size_options,omitempty"`
-	OperatingHours []PresetOption `json:"operating_hours,omitempty"`
-	OperatingDays  []PresetOption `json:"operating_days,omitempty"`
-	EventDurations []PresetOption `json:"event_durations,omitempty"`
-	AllowedCycles  []PresetOption `json:"allowed_cycles"`
-	Facilities     []PresetOption `json:"facilities"`
-	Landmarks      []PresetOption `json:"landmarks"`
+	Permanence        string                 `json:"permanence"`
+	EstimatedRange    map[string]MinMaxRange `json:"estimated_range"`
+	PropertyTypes     []string               `json:"property_types"`
+	Placement         string                 `json:"placement"`
+	SizeRange         []float64              `json:"size_range,omitempty"`
+	FloorRange        []float64              `json:"floor_range,omitempty"`
+	OperatingHours    *float64               `json:"operating_hours,omitempty"`
+	OperatingDays     *float64               `json:"operating_days,omitempty"`
+	EventDurationDays *float64               `json:"event_duration_days,omitempty"`
+	Facilities        []string               `json:"facilities"`
+	Landmarks         []string               `json:"landmarks"`
 }
 
 type BusinessTypeWithPresetsResponse struct {

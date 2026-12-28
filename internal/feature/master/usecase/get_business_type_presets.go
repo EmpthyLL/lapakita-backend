@@ -2,7 +2,7 @@ package usecase
 
 import (
 	"context"
-	"strings"
+	"math"
 
 	"lapakita-backend/internal/entity"
 	"lapakita-backend/internal/feature/master/dto"
@@ -60,10 +60,11 @@ func (u *MasterUsecase) GetBusinessTypePresets(
 			groupName = bt.GroupNameLang.EN
 		}
 
-		btPresets := presetsByBT[bt.ID.String()]
+		btID := bt.ID.String()
+		btPresets := presetsByBT[btID]
 		permGroups := make([]dto.PermanencePresetGroup, 0, len(permanenceOrder))
 		for _, perm := range permanenceOrder {
-			permGroups = append(permGroups, buildPermanenceGroup(perm, btPresets, u.ValuationUsecase))
+			permGroups = append(permGroups, buildPermanenceGroup(perm, btID, btPresets, u.ValuationUsecase))
 		}
 
 		responses = append(responses, dto.BusinessTypeWithPresetsResponse{
@@ -86,32 +87,38 @@ func containsStr(slice []string, target string) bool {
 	return false
 }
 
-func isAllowedCycleForPermanence(perm, cycleKey string) bool {
-	if perm == "temporary" {
-		return cycleKey == "event"
+func extractMinMaxFromChildren(children []entity.StallValuationPreset, btID string, defaultMin, defaultMax float64) (float64, float64) {
+	found := false
+	minVal, maxVal := defaultMin, defaultMax
+	for _, ch := range children {
+		if len(ch.ApplicableBusinessTypeIDs) > 0 && !containsStr(ch.ApplicableBusinessTypeIDs, btID) {
+			continue
+		}
+		if ch.MinRange != nil {
+			if !found || *ch.MinRange < minVal {
+				minVal = *ch.MinRange
+			}
+			found = true
+		}
+		if ch.MaxRange != nil {
+			if !found || *ch.MaxRange > maxVal {
+				maxVal = *ch.MaxRange
+			}
+			found = true
+		} else if ch.MinRange != nil && !found {
+			maxVal = *ch.MinRange
+			found = true
+		}
 	}
-	return cycleKey == "month" || cycleKey == "quarter" || cycleKey == "semester" || cycleKey == "year"
-}
-
-func stripLandmarkDistanceLabel(label string) string {
-	if idx := strings.Index(label, " ("); idx > 0 {
-		return strings.TrimSpace(label[:idx])
+	if !found {
+		return defaultMin, defaultMax
 	}
-	return label
-}
-
-func toPresetOption(p entity.StallValuationPreset) dto.PresetOption {
-	return dto.PresetOption{
-		Key:       p.PresetKey,
-		Label:     p.Label,
-		MinRange:  p.MinRange,
-		MaxRange:  p.MaxRange,
-		RangeUnit: p.RangeUnit,
-	}
+	return minVal, maxVal
 }
 
 func buildPermanenceGroup(
 	perm string,
+	btID string,
 	presets []entity.StallValuationPreset,
 	valuationUsecase *ValuationUsecase,
 ) dto.PermanencePresetGroup {
@@ -123,65 +130,85 @@ func buildPermanenceGroup(
 	}
 
 	g := dto.PermanencePresetGroup{
-		Permanence:     perm,
-		PropertyTypes:  make([]dto.PresetOption, 0),
-		Placements:     make([]dto.PresetOption, 0),
-		FloorOptions:   make([]dto.PresetOption, 0),
-		SizeOptions:    make([]dto.PresetOption, 0),
-		OperatingHours: make([]dto.PresetOption, 0),
-		OperatingDays:  make([]dto.PresetOption, 0),
-		EventDurations: make([]dto.PresetOption, 0),
-		AllowedCycles:  make([]dto.PresetOption, 0),
-		Facilities:     make([]dto.PresetOption, 0),
-		Landmarks:      make([]dto.PresetOption, 0),
+		Permanence:    perm,
+		PropertyTypes: make([]string, 0),
+		Facilities:    make([]string, 0),
+		Landmarks:     make([]string, 0),
 	}
 
 	seenLandmarks := make(map[string]bool)
+	bestPlacementKey := ""
+	bestPlacementMid := -1.0
+
+	floorMin, floorMax := 1.0, 2.0
+	sizeMin, sizeMax := 10.0, 60.0
+	openHoursMid := 10.0
+	opsDaysMid := 6.0
+	eventDaysMid := 7.0
 
 	for _, p := range filtered {
-		opt := toPresetOption(p)
 		switch p.PresetCategory {
 		case "property_type":
-			g.PropertyTypes = append(g.PropertyTypes, opt)
+			g.PropertyTypes = append(g.PropertyTypes, p.PresetKey)
 		case "placement":
-			g.Placements = append(g.Placements, opt)
-		case "floor_rate":
-			if perm == "permanent" && p.ParentID != nil {
-				g.FloorOptions = append(g.FloorOptions, opt)
-			}
-		case "size_rate":
-			if (perm == "permanent" || perm == "semi-permanent") && p.ParentID != nil {
-				g.SizeOptions = append(g.SizeOptions, opt)
-			}
-		case "operating_hour":
-			if perm != "permanent" && p.ParentID != nil {
-				g.OperatingHours = append(g.OperatingHours, opt)
-			}
-		case "operating_days":
-			if perm != "permanent" && p.ParentID != nil {
-				g.OperatingDays = append(g.OperatingDays, opt)
-			}
-		case "event_duration":
-			if perm == "temporary" && p.ParentID != nil {
-				g.EventDurations = append(g.EventDurations, opt)
-			}
-		case "cycle_multiplier":
-			if isAllowedCycleForPermanence(perm, p.PresetKey) {
-				g.AllowedCycles = append(g.AllowedCycles, opt)
+			if p.MidValue > bestPlacementMid {
+				bestPlacementMid = p.MidValue
+				bestPlacementKey = p.PresetKey
 			}
 		case "facility":
-			g.Facilities = append(g.Facilities, opt)
+			g.Facilities = append(g.Facilities, p.PresetKey)
 		case "landmark":
 			if !seenLandmarks[p.PresetKey] {
 				seenLandmarks[p.PresetKey] = true
-				g.Landmarks = append(g.Landmarks, dto.PresetOption{
-					Key:   p.PresetKey,
-					Label: stripLandmarkDistanceLabel(p.Label),
-				})
+				g.Landmarks = append(g.Landmarks, p.PresetKey)
+			}
+		case "floor_rate":
+			if perm == "permanent" {
+				floorMin, floorMax = extractMinMaxFromChildren(p.Children, btID, 1, 2)
+				g.FloorRange = []float64{floorMin, floorMax}
+			}
+		case "size_rate":
+			if perm == "permanent" || perm == "semi-permanent" {
+				sizeMin, sizeMax = extractMinMaxFromChildren(p.Children, btID, 10, 60)
+				g.SizeRange = []float64{sizeMin, sizeMax}
+			}
+		case "operating_hour":
+			if perm != "permanent" {
+				hMin, hMax := extractMinMaxFromChildren(p.Children, btID, 8, 12)
+				openHoursMid = math.Round((hMin + hMax) / 2)
+				g.OperatingHours = &openHoursMid
+			}
+		case "operating_days":
+			if perm != "permanent" {
+				dMin, dMax := extractMinMaxFromChildren(p.Children, btID, 5, 7)
+				opsDaysMid = math.Round((dMin + dMax) / 2)
+				g.OperatingDays = &opsDaysMid
+			}
+		case "event_duration":
+			if perm == "temporary" {
+				eMin, eMax := extractMinMaxFromChildren(p.Children, btID, 3, 14)
+				eventDaysMid = math.Round((eMin + eMax) / 2)
+				g.EventDurationDays = &eventDaysMid
 			}
 		}
 	}
 
-	g.EstimatedRange = valuationUsecase.CalculateEstimatedRange(perm, filtered)
+	g.Placement = bestPlacementKey
+	if g.Placement == "" {
+		g.Placement = "indoor"
+	}
+
+	floorMid := math.Round((floorMin + floorMax) / 2)
+	sizeMid := math.Round((sizeMin + sizeMax) / 2)
+	g.EstimatedRange = valuationUsecase.CalculateEstimatedRangeByCycle(
+		perm,
+		filtered,
+		floorMid,
+		sizeMid,
+		openHoursMid,
+		opsDaysMid,
+		eventDaysMid,
+	)
+
 	return g
 }
