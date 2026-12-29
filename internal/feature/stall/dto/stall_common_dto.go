@@ -2,11 +2,6 @@ package dto
 
 import "encoding/json"
 
-type LandmarkRadiusEntry struct {
-	Landmark string `json:"landmark" form:"landmark"`
-	Radius   string `json:"radius" form:"radius"`
-}
-
 type OperatingHoursDTO struct {
 	OpeningTime string `json:"opening_time" binding:"required"`
 	ClosingTime string `json:"closing_time" binding:"required"`

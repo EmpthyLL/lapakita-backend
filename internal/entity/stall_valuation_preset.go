@@ -14,7 +14,6 @@ type StallValuationPreset struct {
 	PresetCategory            string                 `gorm:"type:varchar(32);not null" db:"preset_category" json:"preset_category"`
 	PresetKey                 string                 `gorm:"type:varchar(64);not null" db:"preset_key" json:"preset_key"`
 	Label                     string                 `gorm:"type:varchar(255);not null" db:"label" json:"label"`
-	ApplicablePermanenceTypes StringArray            `gorm:"type:jsonb;not null;default:'[\"permanent\",\"semi-permanent\",\"temporary\"]'" db:"applicable_permanence_types" json:"applicable_permanence_types"`
 	MinRange                  *float64               `gorm:"type:numeric(10,2)" db:"min_range" json:"min_range,omitempty"`
 	MaxRange                  *float64               `gorm:"type:numeric(10,2)" db:"max_range" json:"max_range,omitempty"`
 	RangeUnit                 *string                `gorm:"type:varchar(24)" db:"range_unit" json:"range_unit,omitempty"`

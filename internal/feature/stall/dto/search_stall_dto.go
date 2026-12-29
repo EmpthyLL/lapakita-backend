@@ -6,13 +6,13 @@ type SearchStallRequest struct {
 	api.BasePaginationRequest
 
 	// General & Location
-	Location        string                `form:"location"`
-	PermanenceType  string                `form:"permanenceType"` // "permanent" | "semi-permanent" | "temporary"
-	LandmarkEntries []LandmarkRadiusEntry `form:"landmarkEntries"`
-	PropertyType    []string              `form:"propertyType"`
-	Placement       string                `form:"placement"`
-	BusinessType    string                `form:"businessType"`
-	Facilities      []string              `form:"facilities"`
+	Location       string   `form:"location"`
+	PermanenceType string   `form:"permanenceType"` // "permanent" | "semi-permanent" | "temporary"
+	Landmarks      []string `form:"landmarks"`      // cukup nama/kategori landmark, tanpa radius
+	PropertyType   []string `form:"propertyType"`
+	Placement      string   `form:"placement"`
+	BusinessType   string   `form:"businessType"`
+	Facilities     []string `form:"facilities"`
 
 	// Pricing
 	RentRange    [2]float64 `form:"rentRange"`
@@ -27,19 +27,19 @@ type SearchStallRequest struct {
 	StartDate      string `form:"startDate"`
 	MinLeasePeriod string `form:"minLeasePeriod"`
 
-	// Operating Schedule - Counts (Semi-Permanent & Temporary)
-	OperatingDaysCount  *int     `form:"operatingDaysCount"`  // Jumlah hari operasi minimal (misal: 2 hari)
-	OperatingHoursCount *float64 `form:"operatingHoursCount"` // Jumlah jam operasi minimal per hari (misal: 6 jam)
+	// Operating Schedule - Counts (minimal, bukan exact)
+	OperatingDaysCount  *int     `form:"operatingDaysCount"`  // minimal hari operasi per minggu (misal: >= 2)
+	OperatingHoursCount *float64 `form:"operatingHoursCount"` // minimal jam operasi per hari (misal: >= 6)
 
 	// Operating Schedule - Specifics (Semi-Permanent & Temporary)
-	OperatingDays []string `form:"operatingDays"` // Hari spesifik (misal: ["fri","sun"])
-	OpeningTime   string   `form:"openingTime"`   // Jam mulai spesifik (format "HH:MM")
-	ClosingTime   string   `form:"closingTime"`   // Jam tutup spesifik (format "HH:MM")
-	Is24Hours     *bool    `form:"is24Hours"`     // Buka 24 jam
+	OperatingDays []string `form:"operatingDays"` // hari spesifik (misal: ["fri","sun"])
+	OpeningTime   string   `form:"openingTime"`   // jam mulai ("HH:MM")
+	ClosingTime   string   `form:"closingTime"`   // jam tutup ("HH:MM")
+	Is24Hours     *bool    `form:"is24Hours"`     // buka 24 jam
 
 	// Event Meta (Temporary)
 	EventDurationDays    *int   `form:"eventDurationDays"`
-	MinDaysBeforeEvent   *int   `form:"minDaysBeforeEvent"` // Minimal hari tersisa sebelum event start_date
+	MinDaysBeforeEvent   *int   `form:"minDaysBeforeEvent"`
 	RegistrationDeadline string `form:"registrationDeadline"`
 
 	SortBy string `form:"sortBy"`

@@ -93,10 +93,10 @@ func (r *MasterRepository) GetActiveValuationPresets(ctx context.Context) ([]ent
 	err := r.db.WithContext(ctx).
 		Where("is_active = TRUE AND parent_id IS NULL").
 		Preload("Children", func(db *gorm.DB) *gorm.DB {
-			return db.Where("is_active = TRUE").Order("COALESCE(min_range, 0) ASC")
+			return db.Where("is_active = TRUE").Order("preset_category ASC, preset_key ASC, COALESCE(min_range, 0) ASC")
 		}).
 		Preload("Children.Children", func(db *gorm.DB) *gorm.DB {
-			return db.Where("is_active = TRUE").Order("COALESCE(min_range, 0) ASC")
+			return db.Where("is_active = TRUE").Order("COALESCE(min_range, 0) ASC, COALESCE(max_range, 0) ASC")
 		}).
 		Order("preset_category ASC, preset_key ASC, COALESCE(min_range, 0) ASC").
 		Find(&presets).Error

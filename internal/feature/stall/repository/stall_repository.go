@@ -193,16 +193,16 @@ func (r *StallRepository) Search(ctx context.Context, req dto.SearchStallRequest
 		query = query.Where("stalls.allowed_payment_cycles::jsonb @> ?", fmt.Sprintf(`["%s"]`, req.PaymentCycle))
 	}
 
-	for _, lm := range req.LandmarkEntries {
-		if lm.Landmark != "" {
-			lmSearch := "%" + strings.ToLower(lm.Landmark) + "%"
-			query = query.Where("EXISTS (SELECT 1 FROM jsonb_array_elements(stall_details.nearby_landmarks) elem WHERE LOWER(elem->>'name') LIKE ?)", lmSearch)
+	for _, rawLM := range req.Landmarks {
+		lm := strings.TrimSpace(strings.ToLower(rawLM))
+		if lm == "" {
+			continue
 		}
-		if lm.Radius != "" {
-			if radiusFloat, err := strconv.ParseFloat(lm.Radius, 64); err == nil && radiusFloat > 0 {
-				query = query.Where("EXISTS (SELECT 1 FROM jsonb_array_elements(stall_details.nearby_landmarks) elem WHERE (elem->>'distanceKm')::numeric <= ?)", radiusFloat)
-			}
-		}
+		lmSearch := "%" + lm + "%"
+		query = query.Where(
+			"EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(stall_details.nearby_landmarks, '[]'::jsonb)) elem WHERE LOWER(elem->>'name') LIKE ? OR LOWER(elem->>'categoryValue') LIKE ?)",
+			lmSearch, lmSearch,
+		)
 	}
 
 	// Tentukan kolom harga dinamis berdasarkan paymentCycle & permanenceType

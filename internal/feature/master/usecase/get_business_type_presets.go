@@ -33,15 +33,19 @@ func (u *MasterUsecase) GetBusinessTypePresets(
 		return nil, api.PaginationMeta{}, err
 	}
 
-	allPresets, err := u.Repo.GetActiveValuationPresets(ctx)
+	roots, err := u.Repo.GetActiveValuationPresets(ctx)
 	if err != nil {
 		return nil, api.PaginationMeta{}, err
 	}
 
-	presetsByBT := make(map[string][]entity.StallValuationPreset)
-	for _, p := range allPresets {
-		for _, btID := range p.ApplicableBusinessTypeIDs {
-			presetsByBT[btID] = append(presetsByBT[btID], p)
+	permRootMap := make(map[string]entity.StallValuationPreset)
+	var allLandmarks []entity.StallValuationPreset
+	for _, r := range roots {
+		switch r.PresetCategory {
+		case "permanence":
+			permRootMap[r.PresetKey] = r
+		case "landmark":
+			allLandmarks = append(allLandmarks, r)
 		}
 	}
 
@@ -61,10 +65,11 @@ func (u *MasterUsecase) GetBusinessTypePresets(
 		}
 
 		btID := bt.ID.String()
-		btPresets := presetsByBT[btID]
 		permGroups := make([]dto.PermanencePresetGroup, 0, len(permanenceOrder))
 		for _, perm := range permanenceOrder {
-			permGroups = append(permGroups, buildPermanenceGroup(perm, btID, btPresets, u.ValuationUsecase))
+			if permRoot, ok := permRootMap[perm]; ok {
+				permGroups = append(permGroups, buildPermanenceGroup3Level(permRoot, allLandmarks, btID, u.ValuationUsecase))
+			}
 		}
 
 		responses = append(responses, dto.BusinessTypeWithPresetsResponse{
@@ -87,48 +92,54 @@ func containsStr(slice []string, target string) bool {
 	return false
 }
 
-func extractMinMaxFromChildren(children []entity.StallValuationPreset, btID string, defaultMin, defaultMax float64) (float64, float64) {
+// extractRangeFromChildren mengambil min dari child terkecil dan max dari child terbesar
+// yang applicable untuk btID. Jika hanya 1 child cocok, min dan max sama-sama dari child itu.
+func extractRangeFromChildren(children []entity.StallValuationPreset, btID string) (float64, float64, bool) {
 	found := false
-	minVal, maxVal := defaultMin, defaultMax
+	var minVal, maxVal float64
+
 	for _, ch := range children {
-		if len(ch.ApplicableBusinessTypeIDs) > 0 && !containsStr(ch.ApplicableBusinessTypeIDs, btID) {
+		if len(ch.ApplicableBusinessTypeIDs) == 0 || !containsStr(ch.ApplicableBusinessTypeIDs, btID) {
 			continue
 		}
+
+		chMin := 0.0
 		if ch.MinRange != nil {
-			if !found || *ch.MinRange < minVal {
-				minVal = *ch.MinRange
-			}
-			found = true
+			chMin = *ch.MinRange
+		} else if ch.MaxRange != nil {
+			chMin = *ch.MaxRange
 		}
+
+		chMax := chMin
 		if ch.MaxRange != nil {
-			if !found || *ch.MaxRange > maxVal {
-				maxVal = *ch.MaxRange
-			}
+			chMax = *ch.MaxRange
+		}
+
+		if !found {
+			minVal = chMin
+			maxVal = chMax
 			found = true
-		} else if ch.MinRange != nil && !found {
-			maxVal = *ch.MinRange
-			found = true
+			continue
+		}
+
+		if chMin < minVal {
+			minVal = chMin
+		}
+		if chMax > maxVal {
+			maxVal = chMax
 		}
 	}
-	if !found {
-		return defaultMin, defaultMax
-	}
-	return minVal, maxVal
+
+	return minVal, maxVal, found
 }
 
-func buildPermanenceGroup(
-	perm string,
+func buildPermanenceGroup3Level(
+	permRoot entity.StallValuationPreset,
+	allLandmarks []entity.StallValuationPreset,
 	btID string,
-	presets []entity.StallValuationPreset,
 	valuationUsecase *ValuationUsecase,
 ) dto.PermanencePresetGroup {
-	filtered := make([]entity.StallValuationPreset, 0, len(presets))
-	for _, p := range presets {
-		if containsStr(p.ApplicablePermanenceTypes, perm) {
-			filtered = append(filtered, p)
-		}
-	}
-
+	perm := permRoot.PresetKey
 	g := dto.PermanencePresetGroup{
 		Permanence:    perm,
 		PropertyTypes: make([]string, 0),
@@ -136,73 +147,98 @@ func buildPermanenceGroup(
 		Landmarks:     make([]string, 0),
 	}
 
-	seenLandmarks := make(map[string]bool)
+	calcNodes := make([]entity.StallValuationPreset, 0, len(permRoot.Children)+1)
+	calcNodes = append(calcNodes, permRoot)
+
 	bestPlacementKey := ""
 	bestPlacementMid := -1.0
 
-	floorMin, floorMax := 1.0, 2.0
-	sizeMin, sizeMax := 10.0, 60.0
+	floorMin, floorMax := 1.0, 1.0
+	sizeMin, sizeMax := 10.0, 30.0
 	openHoursMid := 10.0
 	opsDaysMid := 6.0
 	eventDaysMid := 7.0
 
-	for _, p := range filtered {
-		switch p.PresetCategory {
+	for _, child := range permRoot.Children {
+		isApplicable := len(child.ApplicableBusinessTypeIDs) == 0 || containsStr(child.ApplicableBusinessTypeIDs, btID)
+
+		switch child.PresetCategory {
 		case "property_type":
-			g.PropertyTypes = append(g.PropertyTypes, p.PresetKey)
+			if isApplicable {
+				g.PropertyTypes = append(g.PropertyTypes, child.PresetKey)
+				calcNodes = append(calcNodes, child)
+			}
 		case "placement":
-			if p.MidValue > bestPlacementMid {
-				bestPlacementMid = p.MidValue
-				bestPlacementKey = p.PresetKey
+			if isApplicable {
+				calcNodes = append(calcNodes, child)
+				if child.MidValue > bestPlacementMid {
+					bestPlacementMid = child.MidValue
+					bestPlacementKey = child.PresetKey
+				}
 			}
 		case "facility":
-			g.Facilities = append(g.Facilities, p.PresetKey)
-		case "landmark":
-			if !seenLandmarks[p.PresetKey] {
-				seenLandmarks[p.PresetKey] = true
-				g.Landmarks = append(g.Landmarks, p.PresetKey)
+			if isApplicable {
+				g.Facilities = append(g.Facilities, child.PresetKey)
+				calcNodes = append(calcNodes, child)
+			}
+		case "cycle_multiplier", "deposit_rate":
+			if isApplicable {
+				calcNodes = append(calcNodes, child)
 			}
 		case "floor_rate":
-			if perm == "permanent" {
-				floorMin, floorMax = extractMinMaxFromChildren(p.Children, btID, 1, 2)
-				g.FloorRange = []float64{floorMin, floorMax}
+			calcNodes = append(calcNodes, child)
+			if minR, maxR, ok := extractRangeFromChildren(child.Children, btID); ok {
+				floorMin, floorMax = minR, maxR
+				g.FloorRange = []float64{minR, maxR}
 			}
 		case "size_rate":
-			if perm == "permanent" || perm == "semi-permanent" {
-				sizeMin, sizeMax = extractMinMaxFromChildren(p.Children, btID, 10, 60)
-				g.SizeRange = []float64{sizeMin, sizeMax}
+			calcNodes = append(calcNodes, child)
+			if minR, maxR, ok := extractRangeFromChildren(child.Children, btID); ok {
+				sizeMin, sizeMax = minR, maxR
+				g.SizeRange = []float64{minR, maxR}
 			}
 		case "operating_hour":
-			if perm != "permanent" {
-				hMin, hMax := extractMinMaxFromChildren(p.Children, btID, 8, 12)
-				openHoursMid = math.Round((hMin + hMax) / 2)
+			calcNodes = append(calcNodes, child)
+			if minR, maxR, ok := extractRangeFromChildren(child.Children, btID); ok {
+				openHoursMid = math.Round((minR + maxR) / 2)
 				g.OperatingHours = &openHoursMid
 			}
 		case "operating_days":
-			if perm != "permanent" {
-				dMin, dMax := extractMinMaxFromChildren(p.Children, btID, 5, 7)
-				opsDaysMid = math.Round((dMin + dMax) / 2)
+			calcNodes = append(calcNodes, child)
+			if minR, maxR, ok := extractRangeFromChildren(child.Children, btID); ok {
+				opsDaysMid = math.Round((minR + maxR) / 2)
 				g.OperatingDays = &opsDaysMid
 			}
 		case "event_duration":
-			if perm == "temporary" {
-				eMin, eMax := extractMinMaxFromChildren(p.Children, btID, 3, 14)
-				eventDaysMid = math.Round((eMin + eMax) / 2)
+			calcNodes = append(calcNodes, child)
+			if minR, maxR, ok := extractRangeFromChildren(child.Children, btID); ok {
+				eventDaysMid = math.Round((minR + maxR) / 2)
 				g.EventDurationDays = &eventDaysMid
+			}
+		}
+	}
+
+	seenLandmarks := make(map[string]bool)
+	for _, lm := range allLandmarks {
+		if containsStr(lm.ApplicableBusinessTypeIDs, btID) {
+			calcNodes = append(calcNodes, lm)
+			if !seenLandmarks[lm.PresetKey] {
+				seenLandmarks[lm.PresetKey] = true
+				g.Landmarks = append(g.Landmarks, lm.PresetKey)
 			}
 		}
 	}
 
 	g.Placement = bestPlacementKey
 	if g.Placement == "" {
-		g.Placement = "indoor"
+		g.Placement = "enclosed"
 	}
 
 	floorMid := math.Round((floorMin + floorMax) / 2)
 	sizeMid := math.Round((sizeMin + sizeMax) / 2)
 	g.EstimatedRange = valuationUsecase.CalculateEstimatedRangeByCycle(
 		perm,
-		filtered,
+		calcNodes,
 		floorMid,
 		sizeMid,
 		openHoursMid,

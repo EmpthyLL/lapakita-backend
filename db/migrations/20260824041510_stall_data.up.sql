@@ -15,7 +15,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Ruko Commercial Strip Boulevard Raya Kelapa Gading',
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         72.00, 1, 'Jakarta Utara', 'DKI Jakarta', 'ID', -6.15810000, 106.90520000,
         '["month", "quarter", "semester", "year"]'::jsonb, 12000000.00, 34000000.00, 66000000.00, 130000000.00, 10000000.00,
         4.9, 32, TRUE
@@ -49,7 +49,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Garasi Usaha Dipatiukur UNPAD',
         'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop',
-        'garage-driveway', 'permanent', 'semi-outdoor',
+        'garage-driveway', 'permanent', 'mixed',
         18.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89210000, 107.61810000,
         '["month", "quarter"]'::jsonb, 3200000.00, 9200000.00, 1000000.00,
         4.8, 14, TRUE
@@ -83,7 +83,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Ruko Komersial Soekarno Hatta Dinoyo Malang',
         'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         40.00, 1, 'Malang', 'Jawa Timur', 'ID', -7.94810000, 112.61820000,
         '["month", "quarter", "semester", "year"]'::jsonb, 4500000.00, 13000000.00, 25500000.00, 50000000.00, 3000000.00,
         4.7, 19, TRUE
@@ -117,7 +117,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Retail Modern Pasar Santa Lantai 1',
         'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop',
-        'traditional-market-shop', 'permanent', 'indoor',
+        'traditional-market-shop', 'permanent', 'enclosed',
         12.00, 1, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.23810000, 106.81210000,
         '["month"]'::jsonb, 2100000.00, 1000000.00,
         4.6, 11, TRUE
@@ -151,7 +151,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Ruang Usaha Art & Boutique Monkey Forest Ubud',
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         65.00, 1, 'Gianyar', 'Bali', 'ID', -8.51210000, 115.26210000,
         '["semester", "year"]'::jsonb, 63000000.00, 120000000.00, 10000000.00,
         5.0, 29, TRUE
@@ -185,7 +185,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Street Kiosk Utama AP Pettarani',
         'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&h=800&fit=crop',
-        'street-kiosk', 'permanent', 'outdoor',
+        'street-kiosk', 'permanent', 'exposed',
         10.00, 1, 'Makassar', 'Sulawesi Selatan', 'ID', -5.14810000, 119.43210000,
         '["month", "semester"]'::jsonb, 1800000.00, 10200000.00, 800000.00,
         4.5, 8, TRUE
@@ -219,7 +219,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Ruko Komersial Koridor MERR Kalijudan Surabaya',
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         54.00, 1, 'Surabaya', 'Jawa Timur', 'ID', -7.25810000, 112.78210000,
         '["month", "quarter", "year"]'::jsonb, 6000000.00, 17000000.00, 65000000.00, 4000000.00,
         4.8, 23, TRUE
@@ -253,7 +253,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Garasi Usaha Kuliner Jalan Kaliurang KM 8.5',
         'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop',
-        'garage-driveway', 'permanent', 'semi-outdoor',
+        'garage-driveway', 'permanent', 'mixed',
         22.00, 1, 'Sleman', 'DI Yogyakarta', 'ID', -7.73210000, 110.39210000,
         '["month", "quarter"]'::jsonb, 2200000.00, 6300000.00, 1000000.00,
         4.7, 16, TRUE
@@ -287,7 +287,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Ruko Komersial Jalan Gatot Subroto Tengah Denpasar',
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         48.00, 1, 'Denpasar', 'Bali', 'ID', -8.63810000, 115.22810000,
         '["quarter", "semester", "year"]'::jsonb, 15500000.00, 30500000.00, 60000000.00, 3500000.00,
         4.6, 12, TRUE
@@ -321,7 +321,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Sembako Pasar Minggu Jakarta Selatan',
         'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop',
-        'traditional-market-shop', 'permanent', 'indoor',
+        'traditional-market-shop', 'permanent', 'enclosed',
         15.00, 1, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.28420000, 106.84510000,
         '["month", "year"]'::jsonb, 1700000.00, 19000000.00, 500000.00,
         4.5, 10, TRUE
@@ -355,7 +355,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Ruko Komersial BSB City Mijen Semarang',
         'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         45.00, 1, 'Semarang', 'Jawa Tengah', 'ID', -7.03810000, 110.33210000,
         '["month", "quarter", "semester", "year"]'::jsonb, 3800000.00, 10800000.00, 21000000.00, 40000000.00, 2500000.00,
         4.8, 15, TRUE
@@ -389,7 +389,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Garasi Usaha Komersial BSD Sektor 1',
         'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=1200&h=800&fit=crop',
-        'garage-driveway', 'permanent', 'indoor',
+        'garage-driveway', 'permanent', 'enclosed',
         25.00, 1, 'Tangerang Selatan', 'Banten', 'ID', -6.30120000, 106.67810000,
         '["month", "semester"]'::jsonb, 2500000.00, 14000000.00, 1000000.00,
         4.7, 13, TRUE
@@ -423,7 +423,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Ruko Komersial Jalan Ahmad Yani KM 3 Banjarmasin',
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         50.00, 1, 'Banjarmasin', 'Kalimantan Selatan', 'ID', -3.32810000, 114.60810000,
         '["semester", "year"]'::jsonb, 26000000.00, 50000000.00, 3000000.00,
         4.6, 11, TRUE
@@ -457,7 +457,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Bangunan Komersial Mandiri Margonda Raya',
         'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&fit=crop',
-        'shophouse', 'permanent', 'indoor',
+        'shophouse', 'permanent', 'enclosed',
         80.00, 1, 'Depok', 'Jawa Barat', 'ID', -6.37810000, 106.83210000,
         '["month", "quarter", "semester"]'::jsonb, 8000000.00, 22500000.00, 44000000.00, 5000000.00,
         4.8, 20, TRUE
@@ -491,7 +491,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Container Kiosk Cihampelas Walk Walkway',
         'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&h=800&fit=crop',
-        'street-kiosk', 'permanent', 'semi-outdoor',
+        'street-kiosk', 'permanent', 'mixed',
         12.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89420000, 107.60410000,
         '["month", "quarter", "year"]'::jsonb, 2500000.00, 7200000.00, 27500000.00, 1000000.00,
         4.7, 17, TRUE
@@ -530,7 +530,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Kiosk Premium Level 2 PIM 2',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'mall-island', 'semi-permanent', 'indoor',
+        'mall-island', 'semi-permanent', 'enclosed',
         9.00, 2, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.26510000, 106.78410000,
         '["month", "quarter", "semester", "year"]'::jsonb, 9000000.00, 25500000.00, 49500000.00, 96000000.00, 5000000.00,
         5.0, 38, TRUE
@@ -565,7 +565,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter Kuliner Foodcourt Mall Ciputra Simpang Lima',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
-        'food-court-counter', 'semi-permanent', 'indoor',
+        'food-court-counter', 'semi-permanent', 'enclosed',
         12.00, 2, 'Semarang', 'Jawa Tengah', 'ID', -6.99010000, 110.42310000,
         '["month", "quarter"]'::jsonb, 4000000.00, 11400000.00, 1500000.00,
         4.7, 18, TRUE
@@ -600,7 +600,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Komersial Area Gate Stasiun KRL Tebet',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'street-kiosk', 'semi-permanent', 'indoor',
+        'street-kiosk', 'semi-permanent', 'enclosed',
         6.00, 1, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.22610000, 106.85810000,
         '["month", "semester", "year"]'::jsonb, 4500000.00, 25500000.00, 49000000.00, 2000000.00,
         4.8, 26, TRUE
@@ -635,7 +635,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Kiosk Ground Floor Supermal Karawaci',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'mall-island', 'semi-permanent', 'indoor',
+        'mall-island', 'semi-permanent', 'enclosed',
         6.00, 1, 'Tangerang', 'Banten', 'ID', -6.22810000, 106.60810000,
         '["month", "quarter", "semester"]'::jsonb, 4200000.00, 11800000.00, 23000000.00, 2000000.00,
         4.6, 17, TRUE
@@ -670,7 +670,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Stand Kantin Barat Kampus ITB Ganesha Bandung',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
-        'food-court-counter', 'semi-permanent', 'indoor',
+        'food-court-counter', 'semi-permanent', 'enclosed',
         9.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89120000, 107.61010000,
         '["month", "semester"]'::jsonb, 2800000.00, 15500000.00, 1000000.00,
         4.9, 31, TRUE
@@ -705,7 +705,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Booth GF Mal Bali Galeria Kuta',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'mall-island', 'semi-permanent', 'indoor',
+        'mall-island', 'semi-permanent', 'enclosed',
         6.00, 1, 'Badung', 'Bali', 'ID', -8.71810000, 115.18210000,
         '["quarter", "semester", "year"]'::jsonb, 13500000.00, 26000000.00, 50000000.00, 2000000.00,
         4.8, 20, TRUE
@@ -740,7 +740,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter F&B Foodcourt Delta Plaza Surabaya',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
-        'food-court-counter', 'semi-permanent', 'indoor',
+        'food-court-counter', 'semi-permanent', 'enclosed',
         12.00, 3, 'Surabaya', 'Jawa Timur', 'ID', -7.26510000, 112.74820000,
         '["month"]'::jsonb, 3500000.00, 1500000.00,
         4.7, 15, TRUE
@@ -775,7 +775,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios UMKM Rest Area Heritage KM 260B Banjaratma',
         'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&fit=crop',
-        'street-kiosk', 'semi-permanent', 'indoor',
+        'street-kiosk', 'semi-permanent', 'enclosed',
         12.00, 1, 'Brebes', 'Jawa Tengah', 'ID', -6.88210000, 108.96210000,
         '["month", "year"]'::jsonb, 3000000.00, 33000000.00, 1000000.00,
         4.9, 35, TRUE
@@ -810,7 +810,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Kiosk Level 1 Palembang Icon Mall',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'mall-island', 'semi-permanent', 'indoor',
+        'mall-island', 'semi-permanent', 'enclosed',
         6.00, 1, 'Palembang', 'Sumatera Selatan', 'ID', -2.98120000, 104.75210000,
         '["month", "quarter", "semester", "year"]'::jsonb, 4000000.00, 11000000.00, 21500000.00, 42000000.00, 2000000.00,
         4.7, 14, TRUE
@@ -845,7 +845,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter F&B Foodcourt Mall Olympic Garden Malang',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
-        'food-court-counter', 'semi-permanent', 'indoor',
+        'food-court-counter', 'semi-permanent', 'enclosed',
         12.00, 3, 'Malang', 'Jawa Timur', 'ID', -7.97810000, 112.62510000,
         '["month", "quarter"]'::jsonb, 3200000.00, 9000000.00, 1000000.00,
         4.6, 13, TRUE
@@ -880,7 +880,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Booth GF Mall Centre Point Medan',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'mall-island', 'semi-permanent', 'indoor',
+        'mall-island', 'semi-permanent', 'enclosed',
         6.00, 1, 'Medan', 'Sumatera Utara', 'ID', 3.59120000, 98.68120000,
         '["month", "quarter", "year"]'::jsonb, 5500000.00, 15500000.00, 60000000.00, 2500000.00,
         4.8, 22, TRUE
@@ -915,7 +915,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Kios Komersial Concourse MRT Blok M BCA',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'street-kiosk', 'semi-permanent', 'indoor',
+        'street-kiosk', 'semi-permanent', 'enclosed',
         9.00, 1, 'Jakarta Selatan', 'DKI Jakarta', 'ID', -6.24420000, 106.79810000,
         '["semester", "year"]'::jsonb, 31000000.00, 60000000.00, 2500000.00,
         4.9, 31, TRUE
@@ -950,7 +950,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter F&B Foodcourt Botani Square Mall Bogor',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
-        'food-court-counter', 'semi-permanent', 'indoor',
+        'food-court-counter', 'semi-permanent', 'enclosed',
         12.00, 2, 'Bogor', 'Jawa Barat', 'ID', -6.60120000, 106.80810000,
         '["month", "quarter", "semester", "year"]'::jsonb, 4200000.00, 11800000.00, 23000000.00, 44500000.00, 2000000.00,
         4.8, 19, TRUE
@@ -985,7 +985,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Island Booth Open Area Ciwalk Bandung',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'mall-island', 'semi-permanent', 'semi-outdoor',
+        'mall-island', 'semi-permanent', 'mixed',
         6.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89510000, 107.60420000,
         '["month", "quarter"]'::jsonb, 3800000.00, 10800000.00, 1500000.00,
         4.7, 16, TRUE
@@ -1020,7 +1020,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Counter Foodcourt Foodtown Solo Paragon Mall',
         'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=1200&h=800&fit=crop',
-        'food-court-counter', 'semi-permanent', 'indoor',
+        'food-court-counter', 'semi-permanent', 'enclosed',
         12.00, 1, 'Surakarta', 'Jawa Tengah', 'ID', -7.56120000, 110.81210000,
         '["month", "semester"]'::jsonb, 3000000.00, 16800000.00, 1000000.00,
         4.6, 11, TRUE
@@ -1060,7 +1060,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Festival Clothing JakCloth Senayan',
         'https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         9.00, 1, 'Jakarta Pusat', 'DKI Jakarta', 'ID', -6.21820000, 106.80210000,
         '["event"]'::jsonb, 2700000.00, 400000.00,
         4.9, 25, TRUE
@@ -1096,7 +1096,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Outdoor Food Truck Park BXC Mall Parkir Barat',
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
-        'food-truck-spot', 'temporary', 'outdoor',
+        'food-truck-spot', 'temporary', 'exposed',
         18.00, 1, 'Tangerang Selatan', 'Banten', 'ID', -6.28420000, 106.72810000,
         '["event"]'::jsonb, 1750000.00, 500000.00,
         4.8, 19, TRUE
@@ -1132,7 +1132,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Bazaar Atrium Grand City Surabaya',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'indoor',
+        'bazaar-booth', 'temporary', 'enclosed',
         6.00, 1, 'Surabaya', 'Jawa Timur', 'ID', -7.26120000, 112.74810000,
         '["event"]'::jsonb, 2100000.00, 300000.00,
         4.7, 14, TRUE
@@ -1168,7 +1168,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Lapak Minggu CFD Jalan Slamet Riyadi Solo',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         4.00, 1, 'Surakarta', 'Jawa Tengah', 'ID', -7.56820000, 110.81210000,
         '["event"]'::jsonb, 100000.00, 50000.00,
         4.6, 12, TRUE
@@ -1204,7 +1204,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Food Truck Park Kampus IPB Dramaga Bogor',
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
-        'food-truck-spot', 'temporary', 'outdoor',
+        'food-truck-spot', 'temporary', 'exposed',
         15.00, 1, 'Bogor', 'Jawa Barat', 'ID', -6.55820000, 106.72810000,
         '["event"]'::jsonb, 750000.00, 300000.00,
         4.8, 16, TRUE
@@ -1240,7 +1240,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Bazaar Pesta Kesenian Bali Taman Budaya Art Center',
         'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'semi-outdoor',
+        'bazaar-booth', 'temporary', 'mixed',
         9.00, 1, 'Denpasar', 'Bali', 'ID', -8.65820000, 115.23810000,
         '["event"]'::jsonb, 2500000.00, 300000.00,
         4.9, 27, TRUE
@@ -1276,7 +1276,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Kuliner Anjungan Pantai Losari Makassar',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         6.00, 1, 'Makassar', 'Sulawesi Selatan', 'ID', -5.13820000, 119.40810000,
         '["event"]'::jsonb, 1000000.00, 200000.00,
         4.7, 13, TRUE
@@ -1312,7 +1312,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Night Market Kayutangan Heritage Malang',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         6.00, 1, 'Malang', 'Jawa Timur', 'ID', -7.98120000, 112.63210000,
         '["event"]'::jsonb, 720000.00, 200000.00,
         4.8, 18, TRUE
@@ -1348,7 +1348,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Bazaar Kuliner Kampoeng Woenig MKG',
         'https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'semi-outdoor',
+        'bazaar-booth', 'temporary', 'mixed',
         9.00, 1, 'Jakarta Utara', 'DKI Jakarta', 'ID', -6.15710000, 106.90710000,
         '["event"]'::jsonb, 4000000.00, 400000.00,
         4.9, 30, TRUE
@@ -1384,7 +1384,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Outdoor Food Truck Area ICE BSD Concert',
         'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=1200&h=800&fit=crop',
-        'food-truck-spot', 'temporary', 'outdoor',
+        'food-truck-spot', 'temporary', 'exposed',
         18.00, 1, 'Tangerang', 'Banten', 'ID', -6.30120000, 106.63810000,
         '["event"]'::jsonb, 2000000.00, 500000.00,
         4.9, 28, TRUE
@@ -1420,7 +1420,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Lapak Tenda Canopy Taman Cikapayang Dago Bandung',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         4.00, 1, 'Bandung', 'Jawa Barat', 'ID', -6.89910000, 107.61010000,
         '["event"]'::jsonb, 150000.00, 100000.00,
         4.6, 11, TRUE
@@ -1456,7 +1456,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Pasar Rakyat Sekaten Alun-Alun Utara Jogja',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         9.00, 1, 'Yogyakarta', 'DI Yogyakarta', 'ID', -7.80120000, 110.36510000,
         '["event"]'::jsonb, 875000.00, 200000.00,
         4.7, 15, TRUE
@@ -1492,7 +1492,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Atrium Utama Mall Taman Anggrek Jakarta Barat',
         'https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'indoor',
+        'bazaar-booth', 'temporary', 'enclosed',
         9.00, 1, 'Jakarta Barat', 'DKI Jakarta', 'ID', -6.17820000, 106.79210000,
         '["event"]'::jsonb, 3150000.00, 500000.00,
         4.8, 22, TRUE
@@ -1528,7 +1528,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Bazaar Wisata Pantai Teluk Penyu Cilacap',
         'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         6.00, 1, 'Cilacap', 'Jawa Tengah', 'ID', -7.73820000, 109.01210000,
         '["event"]'::jsonb, 600000.00, 150000.00,
         4.5, 9, TRUE
@@ -1564,7 +1564,7 @@ WITH new_stall AS (
         gen_random_uuid(), (SELECT id FROM users ORDER BY random() LIMIT 1),
         'Booth Night Market Benteng Kuto Besak Palembang',
         'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=800&fit=crop',
-        'bazaar-booth', 'temporary', 'outdoor',
+        'bazaar-booth', 'temporary', 'exposed',
         6.00, 1, 'Palembang', 'Sumatera Selatan', 'ID', -2.99120000, 104.76120000,
         '["event"]'::jsonb, 875000.00, 200000.00,
         4.7, 16, TRUE

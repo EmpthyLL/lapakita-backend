@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 -- =============================================================================
 
 CREATE TYPE stall_permanence_type AS ENUM ('permanent', 'semi-permanent', 'temporary');
-CREATE TYPE stall_placement_type AS ENUM ('indoor', 'semi-outdoor', 'outdoor');
+CREATE TYPE stall_placement_type AS ENUM ('enclosed', 'mixed', 'exposed');
 
 -- =============================================================================
 -- 1. USERS, IDENTITIES, SUBSCRIPTIONS & PAYMENT METHODS
@@ -114,28 +114,23 @@ CREATE TABLE business_types (
 
 CREATE TABLE stall_valuation_presets (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
-    -- Self-referencing parent: NULL = root/induk valuasi, terisi = tier/range anak dari induk
     parent_id UUID DEFAULT NULL REFERENCES stall_valuation_presets(id) ON DELETE CASCADE,
-
     preset_category VARCHAR(32) NOT NULL,
     preset_key VARCHAR(64) NOT NULL,
     label VARCHAR(255) NOT NULL,
 
-    -- Konteks jenis lapak
-    applicable_permanence_types JSONB NOT NULL DEFAULT '["permanent", "semi-permanent", "temporary"]'::jsonb,
-
-    -- Rentang generik (terutama diisi pada baris anak / tier)
+    -- Untuk tier range yang sangat lebar (misal landmark km, size m2), tetap pakai min_range/max_range.
+    -- Untuk nilai diskret (floor 1-4, operating_days 1-7, event_duration 1-30), min_range = max_range.
     min_range NUMERIC(10, 2) DEFAULT NULL,
     max_range NUMERIC(10, 2) DEFAULT NULL,
     range_unit VARCHAR(24) DEFAULT NULL, -- 'km', 'floor', 'sqm', 'hours', 'days_per_week', 'days'
 
-    -- Valuasi harga (pada baris anak, nilai bisa mengikuti/override parent_id sesuai kebutuhan)
-    calculation_mode VARCHAR(16) NOT NULL DEFAULT 'flat',
+    calculation_mode VARCHAR(16) NOT NULL DEFAULT 'flat', -- 'multiplier', 'flat', 'per_unit', 'inherit'
     min_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     mid_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
     max_value NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
 
+    -- Untuk menentukan min/max per bisnis: business_type_id diletakkan di baris batas bawah & batas atas (atau 1 baris jika exact).
     applicable_business_type_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
 
     is_active BOOLEAN DEFAULT TRUE,
@@ -145,8 +140,8 @@ CREATE TABLE stall_valuation_presets (
 
 CREATE INDEX idx_stall_valuation_presets_parent ON stall_valuation_presets (parent_id);
 CREATE INDEX idx_stall_valuation_presets_lookup ON stall_valuation_presets (preset_category, preset_key, is_active);
-CREATE INDEX idx_stall_valuation_presets_permanence ON stall_valuation_presets USING gin (applicable_permanence_types);
 CREATE INDEX idx_stall_valuation_presets_range ON stall_valuation_presets (preset_category, range_unit, min_range, max_range);
+CREATE INDEX idx_stall_valuation_presets_bt ON stall_valuation_presets USING gin (applicable_business_type_ids);
 
 CREATE TABLE businesses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -217,7 +212,7 @@ CREATE TABLE stalls (
     
     property_type VARCHAR(64) NOT NULL,
     permanence_type stall_permanence_type NOT NULL DEFAULT 'permanent',
-    placement stall_placement_type NOT NULL DEFAULT 'indoor',
+    placement stall_placement_type NOT NULL DEFAULT 'enclosed',
     
     size_sqm NUMERIC(8, 2) DEFAULT NULL,
     floor_level INT DEFAULT 1,

@@ -21,9 +21,9 @@ const (
 type StallPlacementType string
 
 const (
-	StallPlacementIndoor  StallPlacementType = "indoor"
-	StallPlacementSemi    StallPlacementType = "semi-outdoor"
-	StallPlacementOutdoor StallPlacementType = "outdoor"
+	StallPlacementEnclosed StallPlacementType = "enclosed"
+	StallPlacementMixed    StallPlacementType = "mixed"
+	StallPlacementOpenAir  StallPlacementType = "open-air"
 )
 
 type FacilityImage struct {
@@ -195,7 +195,7 @@ type Stall struct {
 	ThumbnailURL         *string             `gorm:"type:text" db:"thumbnail_url" json:"thumbnail_url,omitempty"`
 	PropertyType         string              `gorm:"type:varchar(64);not null" db:"property_type" json:"property_type"`
 	PermanenceType       StallPermanenceType `gorm:"type:stall_permanence_type;not null;default:'permanent'" db:"permanence_type" json:"permanence_type"`
-	Placement            StallPlacementType  `gorm:"type:stall_placement_type;not null;default:'indoor'" db:"placement" json:"placement"`
+	Placement            StallPlacementType  `gorm:"type:stall_placement_type;not null;default:'enclosed'" db:"placement" json:"placement"`
 	SizeSqm              *float64            `gorm:"type:numeric(8,2)" db:"size_sqm" json:"size_sqm,omitempty"`
 	FloorLevel           *int                `gorm:"type:int;default:1" db:"floor_level" json:"floor_level,omitempty"`
 	City                 string              `gorm:"type:varchar(128);not null" db:"city" json:"city"`
