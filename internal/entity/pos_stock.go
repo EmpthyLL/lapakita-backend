@@ -12,6 +12,7 @@ type POSStock struct {
 	BusinessID           uuid.UUID      `gorm:"type:uuid;not null;index:idx_pos_stocks_business_id" db:"business_id" json:"business_id"`
 	BusinessFrontID      *uuid.UUID     `gorm:"type:uuid;index:idx_pos_stocks_front_id" db:"business_front_id" json:"business_front_id,omitempty"`
 	Name                 string         `gorm:"type:varchar(255);not null" db:"name" json:"name"`
+	NormalizedName       string         `gorm:"type:varchar(255);not null;default:''" db:"normalized_name" json:"normalized_name"`
 	SKU                  *string        `gorm:"type:varchar(64)" db:"sku" json:"sku,omitempty"`
 	Unit                 string         `gorm:"type:varchar(32);not null;default:'pcs'" db:"unit" json:"unit"`
 	CurrentQuantity      float64        `gorm:"type:numeric(15,3);not null;default:0" db:"current_quantity" json:"current_quantity"`
@@ -46,8 +47,8 @@ type POSStockHistory struct {
 	BusinessFrontID  *uuid.UUID `gorm:"type:uuid" db:"business_front_id" json:"business_front_id,omitempty"`
 	MovementType     string     `gorm:"type:varchar(32);not null" db:"movement_type" json:"movement_type"`
 	QuantityChange   float64    `gorm:"type:numeric(15,3);not null" db:"quantity_change" json:"quantity_change"`
-	BalanceBefore    float64    `gorm:"type:numeric(15,3);not null" db:"balance_before" json:"balance_before"`
-	BalanceAfter     float64    `gorm:"type:numeric(15,3);not null" db:"balance_after" json:"balance_after"`
+	QuantityBefore   float64    `gorm:"type:numeric(15,3);not null" db:"quantity_before" json:"quantity_before"`
+	QuantityAfter    float64    `gorm:"type:numeric(15,3);not null" db:"quantity_after" json:"quantity_after"`
 	UnitCostSnapshot *float64   `gorm:"type:numeric(15,4)" db:"unit_cost_snapshot" json:"unit_cost_snapshot,omitempty"`
 	BatchCode        *string    `gorm:"type:varchar(64)" db:"batch_code" json:"batch_code,omitempty"`
 	ShelfLifeEndDate *time.Time `gorm:"type:date" db:"shelf_life_end_date" json:"shelf_life_end_date,omitempty"`

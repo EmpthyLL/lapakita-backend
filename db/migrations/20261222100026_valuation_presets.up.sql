@@ -38,7 +38,7 @@ JOIN (VALUES
 ) AS v(perm_key, key, label, min_v, mid_v, max_v)
   ON p.preset_category = 'permanence' AND p.preset_key = v.perm_key;
 
--- Placements (diduplikasi per permanence — enclosed / mixed / open-air)
+-- Placements (diduplikasi per permanence — enclosed / mixed / exposed)
 INSERT INTO stall_valuation_presets (
     id, parent_id, preset_category, preset_key, label,
     min_range, max_range, range_unit,
@@ -828,7 +828,7 @@ SET applicable_business_type_ids = COALESCE((
 WHERE svp.preset_category = 'property_type' AND svp.preset_key = 'bazaar-booth';
 
 -- =============================================================================
--- 6G. PLACEMENT — enclosed / mixed / open-air
+-- 6G. PLACEMENT — enclosed / mixed / exposed
 -- =============================================================================
 
 -- Enclosed (Fully Indoor / Walls & Roof)
@@ -865,7 +865,7 @@ SET applicable_business_type_ids = COALESCE((
 ), '[]'::jsonb)
 WHERE svp.preset_category = 'placement' AND svp.preset_key = 'mixed';
 
--- Open-Air (Outdoor / No Permanent Roof)
+-- Exposed (Outdoor / No Permanent Roof)
 UPDATE stall_valuation_presets svp
 SET applicable_business_type_ids = COALESCE((
     SELECT jsonb_agg(bt.id) FROM business_types bt
@@ -876,7 +876,7 @@ SET applicable_business_type_ids = COALESCE((
         'Automotive Workshop, Spare Parts & Wash'
     )
 ), '[]'::jsonb)
-WHERE svp.preset_category = 'placement' AND svp.preset_key = 'open-air';
+WHERE svp.preset_category = 'placement' AND svp.preset_key = 'exposed';
 
 -- =============================================================================
 -- 6H. FACILITIES (Umum & Spesifik)

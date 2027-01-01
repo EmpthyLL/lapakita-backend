@@ -23,7 +23,7 @@ type StallPlacementType string
 const (
 	StallPlacementEnclosed StallPlacementType = "enclosed"
 	StallPlacementMixed    StallPlacementType = "mixed"
-	StallPlacementOpenAir  StallPlacementType = "open-air"
+	StallPlacementExposed  StallPlacementType = "exposed"
 )
 
 type FacilityImage struct {

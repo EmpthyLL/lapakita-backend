@@ -14,6 +14,7 @@ type SupplierOrder struct {
 	SupplierUserID         uuid.UUID      `gorm:"type:uuid;not null;index:idx_supplier_orders_supplier_user_id" db:"supplier_user_id" json:"supplier_user_id"`
 	OrderNumber            string         `gorm:"type:varchar(64);uniqueIndex;not null" db:"order_number" json:"order_number"`
 	SubtotalAmount         float64        `gorm:"type:numeric(15,2);not null" db:"subtotal_amount" json:"subtotal_amount"`
+	DiscountAmount         float64        `gorm:"type:numeric(15,2);not null;default:0.00" db:"discount_amount" json:"discount_amount"`
 	ShippingFee            float64        `gorm:"type:numeric(15,2);not null;default:0.00" db:"shipping_fee" json:"shipping_fee"`
 	TotalAmount            float64        `gorm:"type:numeric(15,2);not null" db:"total_amount" json:"total_amount"`
 	ShippingProvider       *string        `gorm:"type:varchar(64)" db:"shipping_provider" json:"shipping_provider,omitempty"`
@@ -42,6 +43,7 @@ type SupplierOrderItem struct {
 	UnitTypeSnapshot  string     `gorm:"type:varchar(32);not null" db:"unit_type_snapshot" json:"unit_type_snapshot"`
 	Quantity          int        `gorm:"type:int;not null" db:"quantity" json:"quantity"`
 	UnitPrice         float64    `gorm:"type:numeric(15,2);not null" db:"unit_price" json:"unit_price"`
+	DiscountAmount    float64    `gorm:"type:numeric(15,2);not null;default:0.00" db:"discount_amount" json:"discount_amount"`
 	Subtotal          float64    `gorm:"type:numeric(15,2);not null" db:"subtotal" json:"subtotal"`
 	CreatedAt         time.Time  `gorm:"autoCreateTime" db:"created_at" json:"created_at"`
 }

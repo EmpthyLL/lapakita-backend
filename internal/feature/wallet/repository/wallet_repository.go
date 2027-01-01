@@ -27,7 +27,7 @@ func (r *WalletRepository) Exists(ctx context.Context, userID uuid.UUID, payoutT
 	var count int64
 	err := r.db.WithContext(ctx).
 		Model(&entity.PayoutMethod{}).
-		Where("user_id = ? AND LOWER(payout_type) = LOWER(?) AND LOWER(provider_code) = LOWER(?) AND TRIM(account_number) = ?",
+		Where("user_id = ? AND LOWER(method_type) = LOWER(?) AND LOWER(provider_code) = LOWER(?) AND TRIM(account_number) = ?",
 			userID, payoutType, providerCode, strings.TrimSpace(accountNumber)).
 		Count(&count).Error
 	return count > 0, err
@@ -55,7 +55,7 @@ func (r *WalletRepository) GetByUserID(ctx context.Context, userID uuid.UUID, re
 
 	// Filter Payout Type (bank_account / e_wallet)
 	if req.PayoutType != "" {
-		query = query.Where("payout_type = ?", req.PayoutType)
+		query = query.Where("method_type = ?", req.PayoutType)
 	}
 
 	// Filter Is Primary
@@ -66,7 +66,7 @@ func (r *WalletRepository) GetByUserID(ctx context.Context, userID uuid.UUID, re
 	// Order: utamakan metode primary terlebih dahulu, kemudian tanggal dibuat paling baru
 	orderClause := "is_primary DESC, created_at DESC"
 
-	if err := database.AutoPaginate(query, req.BasePaginationRequest, "payout_methods", &methods, &meta, orderClause); err != nil {
+	if err := database.AutoPaginate(query, req.BasePaginationRequest, "payment_methods", &methods, &meta, orderClause); err != nil {
 		return nil, api.PaginationMeta{}, err
 	}
 
