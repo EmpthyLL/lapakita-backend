@@ -35,22 +35,50 @@ func GenerateOTP() string {
 	return fmt.Sprintf("%06d", n.Int64()+100000)
 }
 
+func buildSubscriptionDetail(sub *entity.UserSubscription) dto.SubscriptionDetail {
+	if sub == nil {
+		return dto.SubscriptionDetail{
+			Status:     "inactive",
+			PlanSource: "single",
+		}
+	}
+
+	status := sub.Status
+	var startedAtPtr, expiresAtPtr *string
+
+	if sub.StartedAt != nil {
+		s := sub.StartedAt.Format(time.RFC3339)
+		startedAtPtr = &s
+	}
+	if sub.ExpiresAt != nil {
+		if status == "active" && time.Now().After(*sub.ExpiresAt) {
+			status = "expired"
+		}
+		e := sub.ExpiresAt.Format(time.RFC3339)
+		expiresAtPtr = &e
+	}
+
+	return dto.SubscriptionDetail{
+		Status:     status,
+		PlanSource: sub.PlanSource,
+		StartedAt:  startedAtPtr,
+		ExpiresAt:  expiresAtPtr,
+	}
+}
+
 func BuildUserPayload(user *entity.User) dto.UserPayload {
 	defaultPhone := dto.PhoneNumber{DialCode: user.PhoneNumbers.GetPrimaryDialCode(), Number: user.PhoneNumbers.GetPrimaryNumber()}
 	var defaultAvatarPtr *string
 	if user.DefaultAvatarURL != nil && *user.DefaultAvatarURL != "" {
 		defaultAvatarPtr = user.DefaultAvatarURL
 	}
-	activePlan := user.SubscriptionPlan
-	var subExpiresAtPtr *string
-	if user.SubscriptionExpiresAt != nil {
-		if time.Now().After(*user.SubscriptionExpiresAt) {
-			activePlan = "free"
-		} else {
-			formatted := user.SubscriptionExpiresAt.Format(time.RFC3339)
-			subExpiresAtPtr = &formatted
-		}
+
+	subByRole := make(map[string]*entity.UserSubscription, len(user.Subscriptions))
+	for i := range user.Subscriptions {
+		role := strings.TrimSpace(user.Subscriptions[i].RoleType)
+		subByRole[role] = &user.Subscriptions[i]
 	}
+
 	personas := make(map[string]dto.PersonaDetail)
 	for _, phone := range user.PhoneNumbers {
 		for _, role := range phone.Roles {
@@ -62,13 +90,24 @@ func BuildUserPayload(user *entity.User) dto.UserPayload {
 			if profile, exists := user.RoleProfiles[cleanRole]; exists {
 				displayName, avatarURL = profile.DisplayName, profile.AvatarURL
 			}
-			personas[cleanRole] = dto.PersonaDetail{DisplayName: displayName, AvatarURL: avatarURL, Phone: dto.PhoneNumber{DialCode: phone.DialCode, Number: phone.Number}}
+			personas[cleanRole] = dto.PersonaDetail{
+				DisplayName:  displayName,
+				AvatarURL:    avatarURL,
+				Phone:        dto.PhoneNumber{DialCode: phone.DialCode, Number: phone.Number},
+				Subscription: buildSubscriptionDetail(subByRole[cleanRole]),
+			}
 		}
 	}
+
 	return dto.UserPayload{
-		ID: api.EncodeResponse(user.ID), DefaultName: user.Name, DefaultAvatarURL: defaultAvatarPtr,
-		DefaultPhone: defaultPhone, Email: user.Email, IsPasswordSet: user.PasswordHash != "",
-		ActiveRole: user.ActiveRole, SubscriptionPlan: activePlan, SubscriptionExpiresAt: subExpiresAtPtr, Personas: personas,
+		ID:               api.EncodeResponse(user.ID),
+		DefaultName:      user.Name,
+		DefaultAvatarURL: defaultAvatarPtr,
+		DefaultPhone:     defaultPhone,
+		Email:            user.Email,
+		IsPasswordSet:    user.PasswordHash != "",
+		ActiveRole:       user.ActiveRole,
+		Personas:         personas,
 	}
 }
 

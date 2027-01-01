@@ -133,6 +133,22 @@ func extractRangeFromChildren(children []entity.StallValuationPreset, btID strin
 	return minVal, maxVal, found
 }
 
+func extractOperatingHourRange(children []entity.StallValuationPreset, btID, permanence string) (float64, float64, bool) {
+	if permanence != "temporary" {
+		return extractRangeFromChildren(children, btID)
+	}
+
+	filtered := make([]entity.StallValuationPreset, 0, len(children))
+	for _, child := range children {
+		if child.MinRange != nil && child.MaxRange != nil &&
+			*child.MinRange == 24 && *child.MaxRange == 24 {
+			continue
+		}
+		filtered = append(filtered, child)
+	}
+	return extractRangeFromChildren(filtered, btID)
+}
+
 func buildPermanenceGroup3Level(
 	permRoot entity.StallValuationPreset,
 	allLandmarks []entity.StallValuationPreset,
@@ -209,7 +225,7 @@ func buildPermanenceGroup3Level(
 			}
 		case "operating_hour":
 			calcNodes = append(calcNodes, child)
-			if minR, maxR, ok := extractRangeFromChildren(child.Children, btID); ok {
+			if minR, maxR, ok := extractOperatingHourRange(child.Children, btID, perm); ok {
 				openHoursMid = math.Round((minR + maxR) / 2)
 				g.OperatingHours = &openHoursMid
 			}

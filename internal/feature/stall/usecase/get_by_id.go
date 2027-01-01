@@ -14,6 +14,14 @@ func (u *StallUsecase) GetByID(ctx context.Context, id uuid.UUID) (dto.StallDeta
 	if err != nil || stall == nil {
 		return dto.StallDetailResponse{}, errors.New("stall not found")
 	}
-	ownerUser, _ := u.AuthRepository.FindUserByID(ctx, stall.StallOwnerID)
+
+	ownerUser := stall.Owner
+	if ownerUser == nil {
+		ownerUser, err = u.AuthRepository.FindUserByID(ctx, stall.StallOwnerID)
+		if err != nil {
+			return dto.StallDetailResponse{}, err
+		}
+	}
+
 	return MapToDetailResponse(stall, ownerUser), nil
 }

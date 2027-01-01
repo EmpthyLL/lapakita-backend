@@ -218,6 +218,7 @@ type Stall struct {
 	DeletedAt            gorm.DeletedAt      `gorm:"index" db:"deleted_at" json:"deleted_at,omitempty"`
 
 	Detail *StallDetail `gorm:"foreignKey:StallID;references:ID;constraint:OnDelete:CASCADE" json:"detail,omitempty"`
+	Owner  *User        `gorm:"foreignKey:StallOwnerID;references:ID" json:"owner,omitempty"`
 }
 
 func (Stall) TableName() string {

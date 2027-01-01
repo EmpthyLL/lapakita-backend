@@ -32,6 +32,7 @@ func (r *AuthRepository) FindUserByID(ctx context.Context, id uuid.UUID) (*entit
 	err := r.db.WithContext(ctx).
 		Preload("IdentityProfile").
 		Preload("PaymentMethod").
+		Preload("Subscriptions").
 		First(&user, "id = ?", id).Error
 
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -48,6 +49,7 @@ func (r *AuthRepository) FindUserByEmail(ctx context.Context, email string) (*en
 	err := r.db.WithContext(ctx).
 		Preload("IdentityProfile").
 		Preload("PaymentMethod").
+		Preload("Subscriptions").
 		First(&user, "email = ?", email).Error
 
 	if errors.Is(err, gorm.ErrRecordNotFound) {

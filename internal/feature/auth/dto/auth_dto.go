@@ -1,23 +1,29 @@
 package dto
 
+type SubscriptionDetail struct {
+	Status     string  `json:"status"`      // "active", "inactive", "expired"
+	PlanSource string  `json:"plan_source"` // "single" | "bundle"
+	StartedAt  *string `json:"started_at"`
+	ExpiresAt  *string `json:"expires_at"`
+}
+
 type PersonaDetail struct {
-	DisplayName string      `json:"display_name"`
-	AvatarURL   string      `json:"avatar_url"`
-	Phone       PhoneNumber `json:"phone"`
+	DisplayName  string             `json:"display_name"`
+	AvatarURL    string             `json:"avatar_url"`
+	Phone        PhoneNumber        `json:"phone"`
+	Subscription SubscriptionDetail `json:"subscription"`
 }
 
 type UserPayload struct {
-	ID                    string                   `json:"id"`
-	DefaultName           string                   `json:"default_name"`
-	DefaultAvatarURL      *string                  `json:"default_avatar_url"`
-	DefaultPhone          PhoneNumber              `json:"default_phone"`
-	Email                 string                   `json:"email"`
-	IsPasswordSet         bool                     `json:"is_password_set"`
-	ActiveRole            string                   `json:"active_role"`
-	SubscriptionPlan      string                   `json:"subscription_plan"`
-	SubscriptionExpiresAt *string                  `json:"subscription_expires_at"`
-	Personas              map[string]PersonaDetail `json:"personas"`
-	Token                 string                   `json:"token"`
+	ID               string                   `json:"id"`
+	DefaultName      string                   `json:"default_name"`
+	DefaultAvatarURL *string                  `json:"default_avatar_url"`
+	DefaultPhone     PhoneNumber              `json:"default_phone"`
+	Email            string                   `json:"email"`
+	IsPasswordSet    bool                     `json:"is_password_set"`
+	ActiveRole       string                   `json:"active_role"`
+	Personas         map[string]PersonaDetail `json:"personas"`
+	Token            string                   `json:"token"`
 }
 
 type PhoneNumber struct {

@@ -74,6 +74,7 @@ func (u *StallUsecase) Update(ctx context.Context, ownerID uuid.UUID, req dto.Up
 	d.AllowedBusinessTypeIDs = req.AllowedBusinessTypeIDs
 	d.HouseRules = req.HouseRules
 	d.EventOperatingDays = req.EventOperatingDays
+	normalizeTemporaryOperatingHours(stall.PermanenceType, d.OperatingHours)
 	d.UpdatedAt = time.Now()
 
 	if len(req.NearbyLandmarks) > 0 {

@@ -107,6 +107,12 @@ func calculateEventDurationDays(schedule *entity.EventSchedule) int {
 	return int(t2.Sub(t1).Hours()/24) + 1
 }
 
+func normalizeTemporaryOperatingHours(permanence entity.StallPermanenceType, operatingHours *entity.OperatingHours) {
+	if permanence == entity.StallPermanenceTemporary && operatingHours != nil {
+		operatingHours.Is24Hours = false
+	}
+}
+
 func MapToCompactResponse(s *entity.Stall) dto.CompactStallResponse {
 	d := s.Detail
 	if d == nil {
@@ -162,7 +168,9 @@ func MapToCompactResponse(s *entity.Stall) dto.CompactStallResponse {
 		if d.OperatingHours != nil {
 			oh.Open = d.OperatingHours.OpeningTime
 			oh.Close = d.OperatingHours.ClosingTime
-			oh.Is24Hours = d.OperatingHours.Is24Hours
+			if s.PermanenceType != entity.StallPermanenceTemporary {
+				oh.Is24Hours = d.OperatingHours.Is24Hours
+			}
 		}
 		return oh
 	}
@@ -264,6 +272,10 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 	d := s.Detail
 	if d == nil {
 		d = &entity.StallDetail{}
+	}
+
+	if owner == nil {
+		owner = s.Owner
 	}
 
 	ownerSummary := dto.OwnerProfileSummary{
@@ -381,7 +393,9 @@ func MapToDetailResponse(s *entity.Stall, owner *entity.User) dto.StallDetailRes
 		if d.OperatingHours != nil {
 			opHours.OpeningTime = d.OperatingHours.OpeningTime
 			opHours.ClosingTime = d.OperatingHours.ClosingTime
-			opHours.Is24Hours = d.OperatingHours.Is24Hours
+			if s.PermanenceType != entity.StallPermanenceTemporary {
+				opHours.Is24Hours = d.OperatingHours.Is24Hours
+			}
 		}
 		return opHours
 	}

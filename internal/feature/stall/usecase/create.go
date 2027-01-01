@@ -26,6 +26,7 @@ func (u *StallUsecase) Create(ctx context.Context, ownerID uuid.UUID, req dto.Cr
 			ClosingTime: req.OperatingHours.ClosingTime,
 			Is24Hours:   req.OperatingHours.Is24Hours,
 		}
+		normalizeTemporaryOperatingHours(entity.StallPermanenceType(req.PermanenceType), opHours)
 	}
 	var eventSched *entity.EventSchedule
 	if req.EventSchedule != nil {

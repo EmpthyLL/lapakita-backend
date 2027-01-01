@@ -47,6 +47,7 @@ func (r *StallRepository) FindByID(ctx context.Context, id uuid.UUID) (*entity.S
 	var stall entity.Stall
 	err := r.db.WithContext(ctx).
 		Preload("Detail").
+		Preload("Owner").
 		Where("stalls.deleted_at IS NULL").
 		First(&stall, "stalls.id = ?", id).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -160,6 +161,7 @@ func (r *StallRepository) Search(ctx context.Context, req dto.SearchStallRequest
 		Model(&entity.Stall{}).
 		Joins("LEFT JOIN stall_details ON stall_details.stall_id = stalls.id").
 		Preload("Detail").
+		Preload("Owner").
 		Where("stalls.deleted_at IS NULL AND stalls.is_published = ?", true)
 
 	// Filter stall temporary yang masih aktif
@@ -256,6 +258,9 @@ func (r *StallRepository) Search(ctx context.Context, req dto.SearchStallRequest
 
 	// 24 Jam (Semi-Permanent & Temporary)
 	if req.Is24Hours != nil {
+		if *req.Is24Hours {
+			query = query.Where("stalls.permanence_type <> ?", entity.StallPermanenceTemporary)
+		}
 		query = query.Where(
 			"COALESCE((stall_details.operating_hours->>'is_24_hours')::boolean, false) = ?",
 			*req.Is24Hours,
@@ -372,6 +377,7 @@ func (r *StallRepository) FindByOwnerID(ctx context.Context, req dto.GetOwnerSta
 		Model(&entity.Stall{}).
 		Joins("LEFT JOIN stall_details ON stall_details.stall_id = stalls.id").
 		Preload("Detail").
+		Preload("Owner").
 		Where("stalls.deleted_at IS NULL AND stalls.stall_owner_id = ?", ownerUUID)
 
 	if req.Title != "" {
@@ -415,6 +421,7 @@ func (r *StallRepository) FindSimilar(ctx context.Context, currentStall *entity.
 	query := r.db.WithContext(ctx).
 		Model(&entity.Stall{}).
 		Preload("Detail").
+		Preload("Owner").
 		Where("stalls.deleted_at IS NULL AND stalls.is_published = ?", true).
 		Where("stalls.id != ?", currentStall.ID)
 

@@ -150,22 +150,35 @@ func (r *RoleProfiles) Scan(value interface{}) error {
 }
 
 type User struct {
-	ID                    uuid.UUID    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
-	Name                  string       `gorm:"type:varchar(255);not null" json:"name"`
-	Email                 string       `gorm:"type:varchar(255);uniqueIndex;not null" json:"email"`
-	PasswordHash          string       `gorm:"type:varchar(255);not null" json:"-"`
-	DefaultAvatarURL      *string      `gorm:"type:text" json:"default_avatar_url"`
-	PhoneNumbers          PhoneNumbers `gorm:"type:jsonb;not null;default:'[]'" json:"phone_numbers"`
-	RoleProfiles          RoleProfiles `gorm:"type:jsonb;not null;default:'{}'" json:"role_profiles"`
-	ActiveRole            string       `gorm:"type:varchar(32);default:'venture'" json:"active_role"`
-	SubscriptionPlan      string       `gorm:"type:varchar(32);default:'free'" json:"subscription_plan"`
-	SubscriptionExpiresAt *time.Time   `gorm:"type:timestamp with time zone" json:"subscription_expires_at"`
-	CreatedAt             time.Time    `gorm:"autoCreateTime" json:"created_at"`
-	UpdatedAt             time.Time    `gorm:"autoUpdateTime" json:"updated_at"`
+	ID               uuid.UUID    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
+	Name             string       `gorm:"type:varchar(255);not null" json:"name"`
+	Email            string       `gorm:"type:varchar(255);uniqueIndex;not null" json:"email"`
+	PasswordHash     string       `gorm:"type:varchar(255);not null" json:"-"`
+	DefaultAvatarURL *string      `gorm:"type:text" json:"default_avatar_url"`
+	PhoneNumbers     PhoneNumbers `gorm:"type:jsonb;not null;default:'[]'" json:"phone_numbers"`
+	RoleProfiles     RoleProfiles `gorm:"type:jsonb;not null;default:'{}'" json:"role_profiles"`
+	ActiveRole       string       `gorm:"type:varchar(32);default:'venture'" json:"active_role"`
+
+	// Anti-spam & lease commitment tracker
+	FailedPaymentCount  int        `gorm:"type:int;not null;default:0" json:"failed_payment_count"`
+	LastFailedPaymentAt *time.Time `gorm:"type:timestamp with time zone" json:"last_failed_payment_at,omitempty"`
+	FlaggedUntil        *time.Time `gorm:"type:timestamp with time zone" json:"flagged_until,omitempty"`
+
+	// Rating summary per persona
+	TenantRatingAvg     float64 `gorm:"type:numeric(3,2);not null;default:0.00" json:"tenant_rating_avg"`
+	TenantReviewCount   int     `gorm:"type:int;not null;default:0" json:"tenant_review_count"`
+	OwnerRatingAvg      float64 `gorm:"type:numeric(3,2);not null;default:0.00" json:"owner_rating_avg"`
+	OwnerReviewCount    int     `gorm:"type:int;not null;default:0" json:"owner_review_count"`
+	SupplierRatingAvg   float64 `gorm:"type:numeric(3,2);not null;default:0.00" json:"supplier_rating_avg"`
+	SupplierReviewCount int     `gorm:"type:int;not null;default:0" json:"supplier_review_count"`
+
+	CreatedAt time.Time `gorm:"autoCreateTime" json:"created_at"`
+	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"updated_at"`
 
 	IdentityProfile *UserIdentityProfile `gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE" json:"identity_profile,omitempty"`
 	PaymentMethod   []PayoutMethod       `gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE" json:"payment_method,omitempty"`
 	Businesses      []Business           `gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE" json:"businesses,omitempty"`
+	Subscriptions   []UserSubscription   `gorm:"foreignKey:UserID;constraint:OnDelete:CASCADE" json:"subscriptions,omitempty"`
 }
 
 func (User) TableName() string {
@@ -178,9 +191,6 @@ func (u *User) BeforeCreate(tx *gorm.DB) (err error) {
 	}
 	if u.ActiveRole == "" {
 		u.ActiveRole = "venture"
-	}
-	if u.SubscriptionPlan == "" {
-		u.SubscriptionPlan = "free"
 	}
 	if u.PhoneNumbers == nil {
 		u.PhoneNumbers = PhoneNumbers{}

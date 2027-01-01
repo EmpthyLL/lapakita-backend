@@ -1046,7 +1046,7 @@ FROM new_stall;
 
 
 -- ==============================================================================
--- 3. TEMPORARY STALLS (15 Data — Tetap khusus event)
+-- 3. TEMPORARY STALLS (15 Data — Tetap khusus event + operating_hours)
 -- ==============================================================================
 
 -- 3.1 Temporary: Pop-Up Booth JakCloth Jakarta
@@ -1067,13 +1067,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth distro & fashion apparel pada event clothing terbesar JakCloth di Parkir Timur Senayan.',
-    3.00, 3.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 1300,
+    '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "JakCloth Year End Sale 2027", "start_date": "2027-12-23", "end_date": "2027-12-28", "registration_deadline": "2027-12-10"}'::jsonb,
     '{"total_slots": 100, "available_slots": 22}'::jsonb,
     'GBK Parkir Timur Senayan, Area Distro C-12', 'Gelora', 'Tanah Abang', 'Indonesia', '10270',
@@ -1103,13 +1105,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot parkir food truck di halaman outdoor Bintaro Jaya Xchange Mall. Ramai keluarga & anak muda saat akhir pekan.',
-    6.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    6.00, 3.00, 2200,
+    '{"opening_time": "11:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "BXC Outdoor Food Fest", "start_date": "2027-11-01", "end_date": "2027-12-31", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 10, "available_slots": 3}'::jsonb,
     'Bintaro Jaya Xchange Mall Parkir Barat FT-04', 'Pondok Jaya', 'Pondok Aren', 'Indonesia', '15220',
@@ -1139,13 +1143,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth pameran bazaar pada event Surabaya Shopping Festival di Atrium Utama Grand City.',
-    3.00, 2.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300,
+    '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Surabaya Shopping Fest 2027", "start_date": "2027-11-10", "end_date": "2027-11-15", "registration_deadline": "2027-10-30"}'::jsonb,
     '{"total_slots": 40, "available_slots": 9}'::jsonb,
     'Grand City Surabaya, Atrium Utama Stand 18', 'Ketabang', 'Genteng', 'Indonesia', '60272',
@@ -1175,13 +1181,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Lapak mingguan Car Free Day Jalan Slamet Riyadi Solo terpanjang di Indonesia. Pengunjung ribuan masyarakat berolahraga.',
-    2.00, 2.00, 900, '["sun"]'::jsonb,
+    2.00, 2.00, 900,
+    '{"opening_time": "05:00", "closing_time": "09:00", "is_24_hours": false}'::jsonb,
+    '["sun"]'::jsonb,
     '{"event_name": "Sunday CFD Slamet Riyadi Fest", "start_date": "2027-10-04", "end_date": "2027-12-27", "registration_deadline": "2027-09-28"}'::jsonb,
     '{"total_slots": 60, "available_slots": 18}'::jsonb,
     'Jl. Slamet Riyadi (Depan Sriwedari) Plot 24', 'Sriwedari', 'Laweyan', 'Indonesia', '57141',
@@ -1211,13 +1219,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot outdoor khusus parkir food truck di area Lapangan Gymnasium Kampus IPB Dramaga Bogor.',
-    5.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    5.00, 3.00, 2200,
+    '{"opening_time": "10:00", "closing_time": "21:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "IPB Student Food Carnival", "start_date": "2027-10-10", "end_date": "2027-11-10", "registration_deadline": "2027-09-30"}'::jsonb,
     '{"total_slots": 15, "available_slots": 4}'::jsonb,
     'Jl. Raya Dramaga Kampus IPB, Area Gym FT-03', 'Dramaga', 'Dramaga', 'Indonesia', '16680',
@@ -1247,13 +1257,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar temporary pada ajang Pesta Kesenian Bali (PKB) di Art Center Denpasar. Ribuan pengunjung lokal & wisatawan.',
-    3.00, 3.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 1300,
+    '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Pesta Kesenian Bali 2027", "start_date": "2027-11-15", "end_date": "2027-12-15", "registration_deadline": "2027-11-01"}'::jsonb,
     '{"total_slots": 50, "available_slots": 10}'::jsonb,
     'Jl. Nusa Indah, Taman Budaya Art Center Stand 12', 'Sumerta Kelod', 'Denpasar Timur', 'Indonesia', '80239',
@@ -1283,13 +1295,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot kuliner temporary di pelataran Anjungan Pantai Losari Makassar saat festival kuliner nusantara.',
-    3.00, 2.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300,
+    '{"opening_time": "16:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Makassar Culinary Expo 2027", "start_date": "2027-10-18", "end_date": "2027-10-22", "registration_deadline": "2027-10-05"}'::jsonb,
     '{"total_slots": 40, "available_slots": 8}'::jsonb,
     'Anjungan Pantai Losari, Stand B-05', 'Maddini', 'Ujung Pandang', 'Indonesia', '90111',
@@ -1319,13 +1333,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Stand pop-up pada event Pasar Malam Kayutangan Heritage Malang. Kawasan wisata arsitektur kolonial favorit anak muda.',
-    3.00, 2.00, 1300, '["sat","sun"]'::jsonb,
+    3.00, 2.00, 1300,
+    '{"opening_time": "17:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    '["sat","sun"]'::jsonb,
     '{"event_name": "Kayutangan Heritage Night Market", "start_date": "2027-10-02", "end_date": "2027-11-02", "registration_deadline": "2027-09-22"}'::jsonb,
     '{"total_slots": 30, "available_slots": 6}'::jsonb,
     'Jl. Basuki Rahmat (Kayutangan), Stand 14', 'Kauman', 'Klojen', 'Indonesia', '65119',
@@ -1355,13 +1371,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar kuliner nusantara pada event tahunan Kuliner Kampoeng Woenig di Mall Kelapa Gading.',
-    3.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 2200,
+    '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Kampoeng Woenig MKG 2027", "start_date": "2027-10-20", "end_date": "2027-11-05", "registration_deadline": "2027-10-05"}'::jsonb,
     '{"total_slots": 45, "available_slots": 11}'::jsonb,
     'Mall Kelapa Gading La Piazza, Stand K-08', 'Kelapa Gading Timur', 'Kelapa Gading', 'Indonesia', '14240',
@@ -1391,13 +1409,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Kavling outdoor food truck di pelataran ICE BSD saat konser musik k-pop & pameran otomotif nasional.',
-    6.00, 3.00, 3500, '["thu","fri","sat","sun"]'::jsonb,
+    6.00, 3.00, 3500,
+    '{"opening_time": "10:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    '["thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "ICE BSD Mega Concerts 2027", "start_date": "2027-11-12", "end_date": "2027-11-15", "registration_deadline": "2027-10-25"}'::jsonb,
     '{"total_slots": 20, "available_slots": 5}'::jsonb,
     'Indonesia Convention Exhibition (ICE) BSD, Courtyard 02', 'Pagedangan', 'Pagedangan', 'Indonesia', '15339',
@@ -1427,13 +1447,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot lapak mingguan CFD Dago depan Taman Cikapayang Bandung. Sangat pas untuk produk minuman dingin, roti, atau jus.',
-    2.00, 2.00, 900, '["sun"]'::jsonb,
+    2.00, 2.00, 900,
+    '{"opening_time": "06:00", "closing_time": "10:00", "is_24_hours": false}'::jsonb,
+    '["sun"]'::jsonb,
     '{"event_name": "Sunday CFD Cikapayang Fest", "start_date": "2027-10-04", "end_date": "2027-12-27", "registration_deadline": "2027-09-28"}'::jsonb,
     '{"total_slots": 40, "available_slots": 10}'::jsonb,
     'Taman Cikapayang Dago Plot A-08', 'Lebak Siliwangi', 'Coblong', 'Indonesia', '40132',
@@ -1463,13 +1485,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Spot bazaar festival budaya Sekaten di Alun-Alun Utara Yogyakarta. Sangat dipadati pengunjung malam hari.',
-    3.00, 3.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 1300,
+    '{"opening_time": "16:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Sekaten Festival Jogja 2027", "start_date": "2027-10-10", "end_date": "2027-10-25", "registration_deadline": "2027-09-30"}'::jsonb,
     '{"total_slots": 70, "available_slots": 15}'::jsonb,
     'Alun-Alun Utara Yogyakarta, Plot A-21', 'Prawirodirjan', 'Gondomanan', 'Indonesia', '55121',
@@ -1499,13 +1523,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar indoor berkelas di Atrium Mall Taman Anggrek. Dekat ice rink, traffic ramai sepanjang hari.',
-    3.00, 3.00, 2200, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 3.00, 2200,
+    '{"opening_time": "10:00", "closing_time": "22:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Taman Anggrek Culinary Fest 2027", "start_date": "2027-11-01", "end_date": "2027-11-08", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 35, "available_slots": 7}'::jsonb,
     'Mall Taman Anggrek Lt. Ground Atrium Stand 05', 'Tanjung Duren Selatan', 'Grogol Petamburan', 'Indonesia', '11470',
@@ -1535,13 +1561,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Booth bazaar temporer pada acara pesta laut wisata Pantai Teluk Penyu Cilacap.',
-    3.00, 2.00, 1300, '["thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300,
+    '{"opening_time": "08:00", "closing_time": "17:00", "is_24_hours": false}'::jsonb,
+    '["thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "Pesta Laut Teluk Penyu 2027", "start_date": "2027-10-15", "end_date": "2027-10-18", "registration_deadline": "2027-10-01"}'::jsonb,
     '{"total_slots": 30, "available_slots": 8}'::jsonb,
     'Area Pantai Teluk Penyu, Stand C-04', 'Cilacap', 'Cilacap Selatan', 'Indonesia', '53211',
@@ -1571,13 +1599,15 @@ WITH new_stall AS (
     ) RETURNING id
 )
 INSERT INTO stall_details (
-    stall_id, description, length_meters, width_meters, electricity_capacity_va, event_operating_days, event_schedule, slot_info,
+    stall_id, description, length_meters, width_meters, electricity_capacity_va, operating_hours, event_operating_days, event_schedule, slot_info,
     street_address, suburb, district, country, postal_code, map_url, embedded_map_url, nearby_landmarks,
     start_date_options, utility_terms, facility_values, house_rules, display_media
 ) SELECT
     id,
     'Stand bazaar malam hari di pelataran Benteng Kuto Besak (BKB) dengan pemandangan Jembatan Ampera.',
-    3.00, 2.00, 1300, '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
+    3.00, 2.00, 1300,
+    '{"opening_time": "17:00", "closing_time": "23:00", "is_24_hours": false}'::jsonb,
+    '["mon","tue","wed","thu","fri","sat","sun"]'::jsonb,
     '{"event_name": "BKB Ampera Night Market 2027", "start_date": "2027-11-01", "end_date": "2027-11-30", "registration_deadline": "2027-10-20"}'::jsonb,
     '{"total_slots": 40, "available_slots": 12}'::jsonb,
     'Pelataran BKB Palembang, Stand A-10', '19 Ilir', 'Bukit Kecil', 'Indonesia', '30113',
