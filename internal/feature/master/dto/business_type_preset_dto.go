@@ -17,6 +17,7 @@ type MinMaxRange struct {
 type PermanencePresetGroup struct {
 	Permanence        string                 `json:"permanence"`
 	EstimatedRange    map[string]MinMaxRange `json:"estimated_range"`
+	DepositRange      map[string]MinMaxRange `json:"deposit_range"`
 	PropertyTypes     []string               `json:"property_types"`
 	Placement         string                 `json:"placement"`
 	SizeRange         []float64              `json:"size_range,omitempty"`

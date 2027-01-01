@@ -8,20 +8,20 @@ type SearchStallRequest struct {
 	// General & Location
 	Location       string   `form:"location"`
 	PermanenceType string   `form:"permanenceType"` // "permanent" | "semi-permanent" | "temporary"
-	Landmarks      []string `form:"landmarks"`      // cukup nama/kategori landmark, tanpa radius
-	PropertyType   []string `form:"propertyType"`
+	Landmarks      []string `form:"landmarks[]"`    // cukup nama/kategori landmark, tanpa radius
+	PropertyType   []string `form:"propertyType[]"`
 	Placement      string   `form:"placement"`
 	BusinessType   string   `form:"businessType"`
-	Facilities     []string `form:"facilities"`
+	Facilities     []string `form:"facilities[]"`
 
 	// Pricing
-	RentRange    [2]float64 `form:"rentRange"`
-	DepositRange [2]float64 `form:"depositRange"`
-	PaymentCycle string     `form:"paymentCycle"`
+	RentRange    []float64 `form:"rentRange[]"`
+	DepositRange []float64 `form:"depositRange[]"`
+	PaymentCycle string    `form:"paymentCycle"`
 
 	// Space (Permanent & Semi-Permanent)
-	SizeRange       [2]float64 `form:"sizeRange"`
-	FloorCountRange [2]int     `form:"floorCountRange"`
+	SizeRange       []float64 `form:"sizeRange[]"`
+	FloorCountRange []int     `form:"floorCountRange[]"`
 
 	// Lease Rules (Permanent & Semi-Permanent)
 	StartDate      string `form:"startDate"`
@@ -32,15 +32,14 @@ type SearchStallRequest struct {
 	OperatingHoursCount *float64 `form:"operatingHoursCount"` // minimal jam operasi per hari (misal: >= 6)
 
 	// Operating Schedule - Specifics (Semi-Permanent & Temporary)
-	OperatingDays []string `form:"operatingDays"` // hari spesifik (misal: ["fri","sun"])
-	OpeningTime   string   `form:"openingTime"`   // jam mulai ("HH:MM")
-	ClosingTime   string   `form:"closingTime"`   // jam tutup ("HH:MM")
-	Is24Hours     *bool    `form:"is24Hours"`     // buka 24 jam
+	OperatingDays []string `form:"operatingDays[]"` // hari spesifik (misal: ["fri","sun"])
+	OpeningTime   string   `form:"openingTime"`     // jam mulai ("HH:MM")
+	ClosingTime   string   `form:"closingTime"`     // jam tutup ("HH:MM")
+	Is24Hours     *bool    `form:"is24Hours"`       // buka 24 jam
 
 	// Event Meta (Temporary)
-	EventDurationDays    *int   `form:"eventDurationDays"`
-	MinDaysBeforeEvent   *int   `form:"minDaysBeforeEvent"`
-	RegistrationDeadline string `form:"registrationDeadline"`
+	EventDurationDays  *int `form:"eventDurationDays"`
+	MinDaysBeforeEvent *int `form:"minDaysBeforeEvent"`
 
 	SortBy string `form:"sortBy"`
 }

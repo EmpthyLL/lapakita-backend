@@ -153,6 +153,9 @@ func buildPermanenceGroup3Level(
 	bestPlacementKey := ""
 	bestPlacementMid := -1.0
 
+	var depositMinRate, depositMaxRate float64
+	hasDepositRate := false
+
 	floorMin, floorMax := 1.0, 1.0
 	sizeMin, sizeMax := 10.0, 30.0
 	openHoursMid := 10.0
@@ -181,9 +184,16 @@ func buildPermanenceGroup3Level(
 				g.Facilities = append(g.Facilities, child.PresetKey)
 				calcNodes = append(calcNodes, child)
 			}
-		case "cycle_multiplier", "deposit_rate":
+		case "cycle_multiplier":
 			if isApplicable {
 				calcNodes = append(calcNodes, child)
+			}
+		case "deposit_rate":
+			if isApplicable {
+				calcNodes = append(calcNodes, child)
+				depositMinRate = child.MinValue
+				depositMaxRate = child.MaxValue
+				hasDepositRate = true
 			}
 		case "floor_rate":
 			calcNodes = append(calcNodes, child)
@@ -245,6 +255,16 @@ func buildPermanenceGroup3Level(
 		opsDaysMid,
 		eventDaysMid,
 	)
+
+	g.DepositRange = make(map[string]dto.MinMaxRange, len(g.EstimatedRange))
+	if hasDepositRate {
+		for cycle, rentRange := range g.EstimatedRange {
+			g.DepositRange[cycle] = dto.MinMaxRange{
+				Min: math.Round((rentRange.Min*depositMinRate)/10000) * 10000,
+				Max: math.Round((rentRange.Max*depositMaxRate)/10000) * 10000,
+			}
+		}
+	}
 
 	return g
 }

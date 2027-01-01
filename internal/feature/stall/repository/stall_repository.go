@@ -227,18 +227,18 @@ func (r *StallRepository) Search(ctx context.Context, req dto.SearchStallRequest
 	}
 
 	// Harga & Deposit
-	if req.RentRange[1] > 0 {
+	if len(req.RentRange) == 2 && req.RentRange[1] > 0 {
 		query = query.Where(fmt.Sprintf("%s BETWEEN ? AND ?", priceExpr), req.RentRange[0], req.RentRange[1])
 	}
-	if req.DepositRange[1] > 0 {
+	if len(req.DepositRange) == 2 && req.DepositRange[1] > 0 {
 		query = query.Where("stalls.security_deposit BETWEEN ? AND ?", req.DepositRange[0], req.DepositRange[1])
 	}
 
 	// Ruang (Permanent & Semi-Permanent)
-	if req.SizeRange[1] > 0 {
+	if len(req.SizeRange) == 2 && req.SizeRange[1] > 0 {
 		query = query.Where("stalls.size_sqm BETWEEN ? AND ?", req.SizeRange[0], req.SizeRange[1])
 	}
-	if req.FloorCountRange[1] > 0 {
+	if len(req.FloorCountRange) == 2 && req.FloorCountRange[1] > 0 {
 		query = query.Where("stalls.floor_level BETWEEN ? AND ?", req.FloorCountRange[0], req.FloorCountRange[1])
 	}
 
@@ -319,9 +319,6 @@ func (r *StallRepository) Search(ctx context.Context, req dto.SearchStallRequest
 			"((stall_details.event_schedule->>'start_date')::date - CURRENT_DATE) >= ?",
 			*req.MinDaysBeforeEvent,
 		)
-	}
-	if req.RegistrationDeadline != "" {
-		query = query.Where("(stall_details.event_schedule->>'registration_deadline')::date <= ?::date", req.RegistrationDeadline)
 	}
 
 	for _, facility := range req.Facilities {
