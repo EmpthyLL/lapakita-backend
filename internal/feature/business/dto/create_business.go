@@ -6,5 +6,5 @@ type CreateBusinessRequest struct {
 	UserID         uuid.UUID `json:"-" binding:"-"`
 	BusinessTypeID string    `json:"business_type_id" binding:"required"`
 	Name           string    `json:"name" binding:"required,min=2,max=255"`
-	LogoURL        *string   `json:"logo_url" binding:"omitempty,url"`
+	LogoURL        *string   `json:"logo_url" binding:"omitempty"`
 }
